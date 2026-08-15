@@ -3,12 +3,13 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import { BottomNavigation } from '@/components/layout/BottomNavigation';
 import { Loader2, RefreshCw, ChevronRight, Clock } from 'lucide-react';
 import { getMyOrders, repeatOrder } from '@/services/api';
 import { useAuth } from '@/hooks/use-auth';
 import { toast } from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
+import { dateFnsLocale } from '@/i18n/dateLocale';
 
 interface OrderItem {
   id: number;
@@ -33,6 +34,7 @@ interface Order {
 }
 
 export default function OrdersHistoryPage() {
+  const { t, i18n } = useTranslation();
   const params = useParams() as Record<string, string | string[]> | null;
   const { isAuthenticated, token } = useAuth();
   const [orders, setOrders] = useState<Order[]>([]);
@@ -61,7 +63,7 @@ export default function OrdersHistoryPage() {
       setOrders(response.data);
     } catch (error) {
       console.error('Erro ao buscar pedidos:', error);
-      toast.error('Não foi possível carregar o histórico de pedidos');
+      toast.error(t('orders.history.errors.load_failed'));
     } finally {
       setLoading(false);
     }
@@ -75,11 +77,11 @@ export default function OrdersHistoryPage() {
       }
       
       await repeatOrder(token, orderId);
-      toast.success('Pedido repetido com sucesso!');
+      toast.success(t('orders.history.repeat_success'));
       // Redirecionar para o carrinho ou exibir confirmação
     } catch (error) {
       console.error('Erro ao repetir pedido:', error);
-      toast.error('Não foi possível repetir este pedido');
+      toast.error(t('orders.history.errors.repeat_failed'));
     } finally {
       setLoadingRepeat(null);
     }
@@ -107,7 +109,7 @@ export default function OrdersHistoryPage() {
   const formatDate = (dateString: string) => {
     try {
       const date = new Date(dateString);
-      return format(date, 'PPP', { locale: ptBR });
+      return format(date, 'PPP', { locale: dateFnsLocale(i18n.language) });
     } catch (e) {
       return dateString;
     }
@@ -116,14 +118,14 @@ export default function OrdersHistoryPage() {
   if (!isAuthenticated) {
     return (
       <div className="container mx-auto p-4 pb-20">
-        <h1 className="text-2xl font-bold mb-6">Histórico de Pedidos</h1>
+        <h1 className="text-2xl font-bold mb-6">{t('orders.history.title')}</h1>
         <div className="bg-white rounded-lg shadow p-6 text-center">
-          <p className="mb-4">Você precisa estar logado para ver seu histórico de pedidos.</p>
+          <p className="mb-4">{t('orders.history.login_required')}</p>
           <button 
             className="bg-primary text-white py-2 px-4 rounded-md"
             onClick={() => window.location.href = `/${storeId}/${tableId}/login`}
           >
-            Fazer Login
+            {t('orders.history.login')}
           </button>
         </div>
         <div className="h-16"></div>
@@ -135,7 +137,7 @@ export default function OrdersHistoryPage() {
   return (
     <div className="container mx-auto p-4 pb-20">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Histórico de Pedidos</h1>
+        <h1 className="text-2xl font-bold">{t('orders.history.title')}</h1>
         <button 
           className="flex items-center text-primary"
           onClick={fetchOrders}
@@ -146,7 +148,7 @@ export default function OrdersHistoryPage() {
           ) : (
             <RefreshCw className="w-5 h-5 mr-1" />
           )}
-          <span>Atualizar</span>
+          <span>{t('orders.history.refresh')}</span>
         </button>
       </div>
 
@@ -156,7 +158,7 @@ export default function OrdersHistoryPage() {
         </div>
       ) : orders.length === 0 ? (
         <div className="bg-white rounded-lg shadow p-6 text-center">
-          <p>Você ainda não fez nenhum pedido.</p>
+          <p>{t('orders.history.empty')}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -165,7 +167,7 @@ export default function OrdersHistoryPage() {
               <div className="p-4 border-b">
                 <div className="flex justify-between items-start mb-2">
                   <div>
-                    <h3 className="font-semibold">Pedido #{order.identify}</h3>
+                    <h3 className="font-semibold">{t('orders.list.order_number', { id: order.identify })}</h3>
                     <div className="flex items-center text-gray-500 text-sm mt-1">
                       <Clock className="w-4 h-4 mr-1" />
                       <span>{formatDate(order.formatted_date)} • {order.formatted_time}</span>
@@ -179,7 +181,7 @@ export default function OrdersHistoryPage() {
               </div>
               
               <div className="p-4 bg-gray-50">
-                <h4 className="font-medium mb-2">Itens do pedido</h4>
+                <h4 className="font-medium mb-2">{t('orders.history.items_title')}</h4>
                 <ul className="space-y-2">
                   {order.items.slice(0, 3).map((item) => (
                     <li key={item.id} className="flex items-center justify-between">
@@ -196,7 +198,7 @@ export default function OrdersHistoryPage() {
                   ))}
                   {order.items.length > 3 && (
                     <li className="text-primary text-sm">
-                      + {order.items.length - 3} outros itens
+                      {t('orders.history.more_items', { count: order.items.length - 3 })}
                     </li>
                   )}
                 </ul>
@@ -207,7 +209,7 @@ export default function OrdersHistoryPage() {
                   className="text-primary font-medium flex items-center"
                   onClick={() => window.location.href = `/${storeId}/${tableId}/orders/${order.identify}`}
                 >
-                  <span>Detalhes</span>
+                  <span>{t('orders.history.details')}</span>
                   <ChevronRight className="w-5 h-5 ml-1" />
                 </button>
                 
@@ -222,7 +224,7 @@ export default function OrdersHistoryPage() {
                     ) : (
                       <RefreshCw className="w-4 h-4 mr-1" />
                     )}
-                    <span>Repetir Pedido</span>
+                    <span>{t('orders.list.repeat')}</span>
                   </button>
                 )}
               </div>

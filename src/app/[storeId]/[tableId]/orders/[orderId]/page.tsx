@@ -4,11 +4,12 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { ArrowLeft, Clock, RefreshCw, Loader2 } from 'lucide-react';
 import { format } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 import { BottomNavigation } from '@/components/layout/BottomNavigation';
 import { getOrder, repeatOrder } from '@/services/api';
 import { useAuth } from '@/hooks/use-auth';
 import { toast } from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
+import { dateFnsLocale } from '@/i18n/dateLocale';
 
 interface OrderItem {
   id: number;
@@ -34,6 +35,7 @@ interface Order {
 }
 
 export default function OrderDetailsPage() {
+  const { t, i18n } = useTranslation();
   const router = useRouter();
   const params = useParams();
   const { isAuthenticated, token } = useAuth();
@@ -60,7 +62,7 @@ export default function OrderDetailsPage() {
       setOrder(response.data);
     } catch (error) {
       console.error('Erro ao buscar detalhes do pedido:', error);
-      toast.error('Não foi possível carregar os detalhes do pedido');
+      toast.error(t('orders.detail.errors.load_failed'));
     } finally {
       setLoading(false);
     }
@@ -75,11 +77,11 @@ export default function OrderDetailsPage() {
       }
 
       await repeatOrder(token, orderId);
-      toast.success('Pedido repetido com sucesso!');
+      toast.success(t('orders.history.repeat_success'));
       router.push(`/${storeId}/${tableId}/cart`);
     } catch (error) {
       console.error('Erro ao repetir pedido:', error);
-      toast.error('Não foi possível repetir este pedido');
+      toast.error(t('orders.history.errors.repeat_failed'));
     } finally {
       setLoadingRepeat(false);
     }
@@ -107,7 +109,7 @@ export default function OrderDetailsPage() {
   const formatDate = (dateString: string) => {
     try {
       const date = new Date(dateString);
-      return format(date, 'PPP', { locale: ptBR });
+      return format(date, 'PPP', { locale: dateFnsLocale(i18n.language) });
     } catch (e) {
       return dateString;
     }
@@ -116,14 +118,14 @@ export default function OrderDetailsPage() {
   if (!isAuthenticated) {
     return (
       <div className="container mx-auto p-4 pb-20">
-        <h1 className="text-2xl font-bold mb-6">Detalhes do Pedido</h1>
+        <h1 className="text-2xl font-bold mb-6">{t('orders.detail.title')}</h1>
         <div className="bg-white rounded-lg shadow p-6 text-center">
-          <p className="mb-4">Você precisa estar logado para ver os detalhes do pedido.</p>
+          <p className="mb-4">{t('orders.detail.login_required')}</p>
           <button
             className="bg-primary text-white py-2 px-4 rounded-md"
             onClick={() => router.push(`/${storeId}/${tableId}/login`)}
           >
-            Fazer Login
+            {t('orders.history.login')}
           </button>
         </div>
         <div className="h-16"></div>
@@ -141,7 +143,7 @@ export default function OrderDetailsPage() {
         >
           <ArrowLeft className="w-6 h-6" />
         </button>
-        <h1 className="text-2xl font-bold">Detalhes do Pedido</h1>
+        <h1 className="text-2xl font-bold">{t('orders.detail.title')}</h1>
       </div>
 
       {loading ? (
@@ -150,7 +152,7 @@ export default function OrderDetailsPage() {
         </div>
       ) : !order ? (
         <div className="bg-white rounded-lg shadow p-6 text-center">
-          <p>Pedido não encontrado.</p>
+          <p>{t('orders.detail.not_found')}</p>
         </div>
       ) : (
         <div className="space-y-4">
@@ -158,7 +160,7 @@ export default function OrderDetailsPage() {
             <div className="p-4 border-b">
               <div className="flex justify-between items-start mb-3">
                 <div>
-                  <h3 className="font-semibold text-lg">Pedido #{order.identify}</h3>
+                  <h3 className="font-semibold text-lg">{t('orders.list.order_number', { id: order.identify })}</h3>
                   <div className="flex items-center text-gray-500 text-sm mt-1">
                     <Clock className="w-4 h-4 mr-1" />
                     <span>{formatDate(order.formatted_date)} • {order.formatted_time}</span>
@@ -172,7 +174,7 @@ export default function OrderDetailsPage() {
             </div>
 
             <div className="p-4">
-              <h4 className="font-medium mb-3">Itens do pedido</h4>
+              <h4 className="font-medium mb-3">{t('orders.history.items_title')}</h4>
               <ul className="space-y-3 divide-y divide-gray-100">
                 {order.items.map((item) => (
                   <li key={item.id} className="flex items-center justify-between pt-2">
@@ -183,7 +185,7 @@ export default function OrderDetailsPage() {
                       <div>
                         <span className="font-medium">{item.product_name}</span>
                         <div className="text-sm text-gray-500">
-                          R$ {item.price.toFixed(2).replace('.', ',')} (unidade)
+                          R$ {item.price.toFixed(2).replace('.', ',')} {t('orders.detail.unit')}
                         </div>
                       </div>
                     </div>
@@ -197,14 +199,14 @@ export default function OrderDetailsPage() {
 
             {order.comment && (
               <div className="p-4 border-t">
-                <h4 className="font-medium mb-2">Observações</h4>
+                <h4 className="font-medium mb-2">{t('orders.detail.comments_title')}</h4>
                 <p className="text-gray-700">{order.comment}</p>
               </div>
             )}
 
             <div className="p-4 border-t flex justify-between items-center">
               <div>
-                <div className="text-sm text-gray-500">Total</div>
+                <div className="text-sm text-gray-500">{t('orders.success.total')}</div>
                 <div className="font-bold text-xl">{order.formatted_total}</div>
               </div>
 
@@ -219,7 +221,7 @@ export default function OrderDetailsPage() {
                   ) : (
                     <RefreshCw className="w-4 h-4 mr-2" />
                   )}
-                  <span>Repetir Pedido</span>
+                  <span>{t('orders.list.repeat')}</span>
                 </button>
               )}
             </div>

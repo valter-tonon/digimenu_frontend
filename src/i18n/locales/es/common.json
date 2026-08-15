@@ -344,6 +344,31 @@
         "whatsapp_not_configured": "Número de WhatsApp no configurado para este local."
       }
     },
+    "detail": {
+      "title": "Detalles del pedido",
+      "login_required": "Necesitas iniciar sesión para ver los detalles del pedido.",
+      "not_found": "Pedido no encontrado.",
+      "unit": "(unidad)",
+      "comments_title": "Observaciones",
+      "errors": {
+        "load_failed": "No pudimos cargar los detalles del pedido"
+      }
+    },
+    "history": {
+      "title": "Historial de pedidos",
+      "login_required": "Necesitas iniciar sesión para ver tu historial de pedidos.",
+      "login": "Iniciar sesión",
+      "refresh": "Actualizar",
+      "empty": "Todavía no hiciste ningún pedido.",
+      "items_title": "Artículos del pedido",
+      "more_items": "+ {{count}} artículos más",
+      "details": "Detalles",
+      "repeat_success": "¡Pedido repetido con éxito!",
+      "errors": {
+        "load_failed": "No pudimos cargar el historial de pedidos",
+        "repeat_failed": "No pudimos repetir este pedido"
+      }
+    },
     "success": {
       "title": "¡Pedido confirmado!",
       "subtitle": "Tu pedido fue recibido con éxito",

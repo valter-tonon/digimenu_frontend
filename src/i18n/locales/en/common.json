@@ -344,6 +344,31 @@
         "whatsapp_not_configured": "WhatsApp number not configured for this store."
       }
     },
+    "detail": {
+      "title": "Order details",
+      "login_required": "You need to sign in to see the order details.",
+      "not_found": "Order not found.",
+      "unit": "(each)",
+      "comments_title": "Notes",
+      "errors": {
+        "load_failed": "We couldn't load the order details"
+      }
+    },
+    "history": {
+      "title": "Order history",
+      "login_required": "You need to sign in to see your order history.",
+      "login": "Sign in",
+      "refresh": "Refresh",
+      "empty": "You haven't placed any orders yet.",
+      "items_title": "Order items",
+      "more_items": "+ {{count}} more items",
+      "details": "Details",
+      "repeat_success": "Order repeated successfully!",
+      "errors": {
+        "load_failed": "We couldn't load your order history",
+        "repeat_failed": "We couldn't repeat this order"
+      }
+    },
     "success": {
       "title": "Order confirmed!",
       "subtitle": "Your order was received successfully",

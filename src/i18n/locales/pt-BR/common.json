@@ -344,6 +344,31 @@
         "whatsapp_not_configured": "Número de WhatsApp não configurado para esta loja."
       }
     },
+    "detail": {
+      "title": "Detalhes do Pedido",
+      "login_required": "Você precisa estar logado para ver os detalhes do pedido.",
+      "not_found": "Pedido não encontrado.",
+      "unit": "(unidade)",
+      "comments_title": "Observações",
+      "errors": {
+        "load_failed": "Não foi possível carregar os detalhes do pedido"
+      }
+    },
+    "history": {
+      "title": "Histórico de Pedidos",
+      "login_required": "Você precisa estar logado para ver seu histórico de pedidos.",
+      "login": "Fazer Login",
+      "refresh": "Atualizar",
+      "empty": "Você ainda não fez nenhum pedido.",
+      "items_title": "Itens do pedido",
+      "more_items": "+ {{count}} outros itens",
+      "details": "Detalhes",
+      "repeat_success": "Pedido repetido com sucesso!",
+      "errors": {
+        "load_failed": "Não foi possível carregar o histórico de pedidos",
+        "repeat_failed": "Não foi possível repetir este pedido"
+      }
+    },
     "success": {
       "title": "Pedido Confirmado!",
       "subtitle": "Seu pedido foi recebido com sucesso",
