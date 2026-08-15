@@ -295,7 +295,10 @@
         "address_added": "¡Dirección agregada!",
         "save_error": "Error al guardar la dirección. Inténtalo de nuevo."
       }
-    }
+    },
+    "table_context_not_found": "No se encontró el contexto de la tienda o de la mesa",
+    "dine_in_note": "Pedido para consumo en el local",
+    "table_order_confirmed": "¡Pedido confirmado con éxito!"
   },
   "errors": {
     "copyright": "© {{year}} DigiMenu. Todos los derechos reservados.",

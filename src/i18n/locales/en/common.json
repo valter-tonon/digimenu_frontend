@@ -295,7 +295,10 @@
         "address_added": "Address added!",
         "save_error": "Error saving the address. Please try again."
       }
-    }
+    },
+    "table_context_not_found": "Store or table context not found",
+    "dine_in_note": "Order for dining in",
+    "table_order_confirmed": "Order confirmed successfully!"
   },
   "errors": {
     "copyright": "© {{year}} DigiMenu. All rights reserved.",

@@ -10,6 +10,7 @@ import PaymentMethodSelector from '@/components/checkout/PaymentMethodSelector';
 import OrderSummary from '@/components/checkout/OrderSummary';
 import { toast } from 'react-hot-toast';
 import { Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 /**
  * Checkout para Mesa (1 página única, sem autenticação)
@@ -30,6 +31,7 @@ export default function CheckoutTablePage() {
 }
 
 function CheckoutTableContent() {
+  const { t } = useTranslation();
   const router = useRouter();
   const cartItems = useCartStore(state => state.items);
   const clearCart = useCartStore(state => state.clearCart);
@@ -53,12 +55,12 @@ function CheckoutTableContent() {
 
   const handleConfirm = useCallback(async () => {
     if (!paymentMethod) {
-      toast.error('Selecione uma forma de pagamento');
+      toast.error(t('checkout.final.select_payment'));
       return;
     }
 
     if (!contextData?.storeId || !contextData?.tableId) {
-      toast.error('Dados incompletos');
+      toast.error(t('checkout.final.incomplete_data'));
       return;
     }
 
@@ -75,12 +77,12 @@ function CheckoutTableContent() {
 
       const orderId = response?.identify || response?.data?.identify;
       if (!orderId) {
-        throw new Error('Resposta inválida do servidor');
+        throw new Error(t('checkout.final.invalid_response'));
       }
 
       console.log('✅ Pedido criado:', orderId);
       clearCart();
-      toast.success('Pedido confirmado com sucesso!');
+      toast.success(t('checkout.table_order_confirmed'));
 
       // Redirecionar para página de sucesso
       setTimeout(() => {
@@ -106,7 +108,7 @@ function CheckoutTableContent() {
             onClick={() => router.back()}
             className="px-6 py-2 bg-amber-500 text-white rounded-lg font-semibold hover:bg-amber-600"
           >
-            Voltar ao Menu
+            {t('checkout.back_to_menu')}
           </button>
         </div>
       </div>
@@ -118,13 +120,13 @@ function CheckoutTableContent() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center max-w-md">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Erro</h1>
-          <p className="text-gray-600 mb-4">Contexto da loja ou mesa não encontrado</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('checkout.error')}</h1>
+          <p className="text-gray-600 mb-4">{t('checkout.table_context_not_found')}</p>
           <button
             onClick={() => router.back()}
             className="px-6 py-2 bg-amber-500 text-white rounded-lg font-semibold hover:bg-amber-600"
           >
-            Voltar
+            {t('checkout.back')}
           </button>
         </div>
       </div>
@@ -137,12 +139,12 @@ function CheckoutTableContent() {
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-bold text-gray-900">Finalizar Pedido</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{t('checkout.finish_order')}</h1>
             <button
               onClick={() => router.back()}
               className="text-gray-600 hover:text-gray-900 font-medium"
             >
-              ← Voltar
+              {t('checkout.back_arrow')}
             </button>
           </div>
         </div>
@@ -173,7 +175,7 @@ function CheckoutTableContent() {
               disabled={submitting}
               className="flex-1 px-4 py-3 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
             >
-              Voltar
+              {t('checkout.back')}
             </button>
             <button
               onClick={handleConfirm}
@@ -181,14 +183,14 @@ function CheckoutTableContent() {
               className="flex-1 px-4 py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 disabled:opacity-50 flex items-center justify-center gap-2"
             >
               {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-              {submitting ? 'Processando...' : 'Confirmar Pedido'}
+              {submitting ? t('checkout.final.processing') : t('checkout.final.confirm_order')}
             </button>
           </div>
         </div>
 
         {/* Footer info */}
         <div className="text-center text-sm text-gray-600">
-          <p>Pedido para consumo no local</p>
+          <p>{t('checkout.dine_in_note')}</p>
         </div>
       </div>
     </div>
