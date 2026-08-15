@@ -10,6 +10,7 @@ import AddressForm from '@/components/checkout/AddressForm';
 import OrderSummary from '@/components/checkout/OrderSummary';
 import { toast } from 'react-hot-toast';
 import { Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { whatsappAuthService } from '@/services/whatsappAuth';
 import {
   getCustomerAddresses,
@@ -31,6 +32,7 @@ interface FinalDataPageProps {
  * - Confirmação
  */
 export default function FinalDataPage({ storeId: propStoreId, onBack }: FinalDataPageProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const cartItems = useCartStore(state => state.items);
   const clearCart = useCartStore(state => state.clearCart);
@@ -131,17 +133,17 @@ export default function FinalDataPage({ storeId: propStoreId, onBack }: FinalDat
 
   const validateForm = useCallback((): boolean => {
     if (!paymentMethod) {
-      toast.error('Selecione uma forma de pagamento');
+      toast.error(t('checkout.final.select_payment'));
       return false;
     }
 
     if (isDelivery && !selectedAddress) {
-      toast.error('Selecione um endereço de entrega');
+      toast.error(t('checkout.final.select_address'));
       return false;
     }
 
     return true;
-  }, [isDelivery, selectedAddress, paymentMethod]);
+  }, [isDelivery, selectedAddress, paymentMethod, t]);
 
   const handleConfirm = useCallback(async () => {
     if (!validateForm()) {
@@ -149,7 +151,7 @@ export default function FinalDataPage({ storeId: propStoreId, onBack }: FinalDat
     }
 
     if (!storeId || !customer || !paymentMethod) {
-      toast.error('Dados incompletos');
+      toast.error(t('checkout.final.incomplete_data'));
       return;
     }
 
@@ -159,7 +161,7 @@ export default function FinalDataPage({ storeId: propStoreId, onBack }: FinalDat
       let response;
 
       if (isDelivery) {
-        if (!selectedAddress) throw new Error('Endereço não selecionado');
+        if (!selectedAddress) throw new Error(t('checkout.final.address_not_selected'));
 
         console.log('📦 Criando pedido de delivery...');
         response = await orderService.createDeliveryOrder(
@@ -182,12 +184,12 @@ export default function FinalDataPage({ storeId: propStoreId, onBack }: FinalDat
       const orderId = response?.identify || response?.data?.identify || response?.data?.data?.identify;
       if (!orderId) {
         console.error('❌ Resposta sem identify:', response);
-        throw new Error('Resposta inválida do servidor');
+        throw new Error(t('checkout.final.invalid_response'));
       }
 
       console.log('✅ Pedido criado:', orderId);
       clearCart();
-      toast.success(`Pedido #${orderId} confirmado com sucesso!`, {
+      toast.success(t('checkout.final.order_confirmed', { id: orderId }), {
         duration: 3000,
       });
 
@@ -197,7 +199,7 @@ export default function FinalDataPage({ storeId: propStoreId, onBack }: FinalDat
       }, 1000);
     } catch (error: any) {
       console.error('❌ Erro ao criar pedido:', error);
-      const message = error?.response?.data?.message || error?.message || 'Erro ao criar pedido';
+      const message = error?.response?.data?.message || error?.message || t('checkout.final.create_order_error');
       toast.error(message);
     } finally {
       setSubmitting(false);
@@ -211,19 +213,20 @@ export default function FinalDataPage({ storeId: propStoreId, onBack }: FinalDat
     selectedAddress,
     cartItems,
     clearCart,
-    router
+    router,
+    t
   ]);
 
   // Ensure customer is set (after all hooks)
   if (!customer) {
     return (
       <div className="text-center py-8">
-        <p className="text-red-600 font-medium">Dados de autenticação não encontrados</p>
+        <p className="text-red-600 font-medium">{t('checkout.final.auth_not_found')}</p>
         <button
           onClick={onBack}
           className="mt-4 px-4 py-2 bg-amber-500 text-white rounded-lg"
         >
-          Voltar
+          {t('checkout.back')}
         </button>
       </div>
     );
@@ -233,7 +236,7 @@ export default function FinalDataPage({ storeId: propStoreId, onBack }: FinalDat
     <div className="space-y-6">
       {/* Tipo de Entrega */}
       <div className="bg-gray-50 rounded-lg p-4 border">
-        <h3 className="font-semibold text-gray-900 mb-4">Tipo de Entrega</h3>
+        <h3 className="font-semibold text-gray-900 mb-4">{t('checkout.final.delivery_type')}</h3>
         <div className="flex gap-4">
           <label className="flex items-center cursor-pointer">
             <input
@@ -244,7 +247,7 @@ export default function FinalDataPage({ storeId: propStoreId, onBack }: FinalDat
               disabled={submitting}
               className="w-4 h-4 text-amber-500"
             />
-            <span className="ml-2 text-gray-900">Entregar em casa</span>
+            <span className="ml-2 text-gray-900">{t('checkout.final.deliver_home')}</span>
           </label>
           <label className="flex items-center cursor-pointer">
             <input
@@ -255,7 +258,7 @@ export default function FinalDataPage({ storeId: propStoreId, onBack }: FinalDat
               disabled={submitting}
               className="w-4 h-4 text-amber-500"
             />
-            <span className="ml-2 text-gray-900">Retirar no local</span>
+            <span className="ml-2 text-gray-900">{t('checkout.final.pickup')}</span>
           </label>
         </div>
       </div>
@@ -265,7 +268,7 @@ export default function FinalDataPage({ storeId: propStoreId, onBack }: FinalDat
         loadingAddresses ? (
           <div className="bg-gray-50 rounded-lg border p-6 flex items-center gap-3 text-gray-500">
             <Loader2 className="w-5 h-5 animate-spin text-amber-500" />
-            <span className="text-sm">Carregando endereços...</span>
+            <span className="text-sm">{t('checkout.final.loading_addresses')}</span>
           </div>
         ) : (
           <AddressForm
@@ -303,7 +306,7 @@ export default function FinalDataPage({ storeId: propStoreId, onBack }: FinalDat
           disabled={submitting}
           className="flex-1 px-4 py-3 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
         >
-          Voltar
+          {t('checkout.back')}
         </button>
         <button
           onClick={handleConfirm}
@@ -311,7 +314,7 @@ export default function FinalDataPage({ storeId: propStoreId, onBack }: FinalDat
           className="flex-1 px-4 py-3 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 disabled:opacity-50 flex items-center justify-center gap-2"
         >
           {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-          {submitting ? 'Processando...' : 'Confirmar Pedido'}
+          {submitting ? t('checkout.final.processing') : t('checkout.final.confirm_order')}
         </button>
       </div>
     </div>

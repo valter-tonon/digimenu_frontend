@@ -5,6 +5,7 @@ import { useCheckoutStore } from '@/store/checkout-store';
 import { CheckoutWhatsAppAuth } from '@/components/checkout/CheckoutWhatsAppAuth';
 import { whatsappAuthService } from '@/services/whatsappAuth';
 import { User, MapPin, RotateCcw, Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 /** Filtra emails fake gerados pelo sistema (ex: whatsapp_xxx@temp.local) */
 function filterFakeEmail(email?: string | null): string | undefined {
@@ -35,6 +36,7 @@ interface AuthenticatedUser {
  * 3. Se NÃO → mostra CheckoutWhatsAppAuth (fluxo de enviar código)
  */
 export default function IdentificationPage({ storeId, onComplete }: IdentificationPageProps) {
+  const { t } = useTranslation();
   const { setCustomer } = useCheckoutStore();
 
   const [isChecking, setIsChecking] = useState(true);
@@ -133,7 +135,7 @@ export default function IdentificationPage({ storeId, onComplete }: Identificati
       <div className="flex items-center justify-center py-12">
         <div className="text-center">
           <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-amber-500" />
-          <p className="text-gray-600">Verificando autenticação...</p>
+          <p className="text-gray-600">{t('checkout.identification.checking_auth')}</p>
         </div>
       </div>
     );
@@ -147,9 +149,9 @@ export default function IdentificationPage({ storeId, onComplete }: Identificati
           <div className="inline-flex items-center justify-center w-16 h-16 bg-amber-100 rounded-full mb-4">
             <User className="w-8 h-8 text-amber-600" />
           </div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Confirme sua Identidade</h2>
+          <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('checkout.identification.confirm_identity')}</h2>
           <p className="text-gray-600">
-            Verifique seus dados antes de continuar
+            {t('checkout.identification.verify_data')}
           </p>
         </div>
 
@@ -158,7 +160,7 @@ export default function IdentificationPage({ storeId, onComplete }: Identificati
           <div className="flex items-start gap-3">
             <User className="w-5 h-5 text-amber-600 flex-shrink-0 mt-1" />
             <div className="flex-1 min-w-0">
-              <p className="text-sm text-gray-600 mb-1">Nome</p>
+              <p className="text-sm text-gray-600 mb-1">{t('checkout.identification.name')}</p>
               <p className="font-semibold text-gray-900 truncate">{authenticatedUser.name}</p>
             </div>
           </div>
@@ -166,7 +168,7 @@ export default function IdentificationPage({ storeId, onComplete }: Identificati
           <div className="flex items-start gap-3 pt-2 border-t border-gray-200">
             <div className="w-5 h-5 text-amber-600 flex-shrink-0 mt-1 text-center">📱</div>
             <div className="flex-1 min-w-0">
-              <p className="text-sm text-gray-600 mb-1">Telefone</p>
+              <p className="text-sm text-gray-600 mb-1">{t('checkout.identification.phone')}</p>
               <p className="font-semibold text-gray-900">{authenticatedUser.phone}</p>
             </div>
           </div>
@@ -175,7 +177,7 @@ export default function IdentificationPage({ storeId, onComplete }: Identificati
             <div className="flex items-start gap-3 pt-2 border-t border-gray-200">
               <div className="w-5 h-5 text-amber-600 flex-shrink-0 mt-1 text-center">✉️</div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm text-gray-600 mb-1">E-mail</p>
+                <p className="text-sm text-gray-600 mb-1">{t('checkout.identification.email')}</p>
                 <p className="font-semibold text-gray-900 truncate">{authenticatedUser.email}</p>
               </div>
             </div>
@@ -188,7 +190,7 @@ export default function IdentificationPage({ storeId, onComplete }: Identificati
             onClick={handleConfirmIdentity}
             className="w-full py-3 px-4 bg-green-500 hover:bg-green-600 text-white font-semibold rounded-lg transition-colors flex items-center justify-center gap-2"
           >
-            ✅ Confirmar e Continuar
+            ✅ {t('checkout.identification.confirm_continue')}
           </button>
 
           <button
@@ -196,12 +198,12 @@ export default function IdentificationPage({ storeId, onComplete }: Identificati
             className="w-full py-2 px-4 bg-gray-200 hover:bg-gray-300 text-gray-700 font-medium rounded-lg transition-colors flex items-center justify-center gap-2"
           >
             <RotateCcw className="w-4 h-4" />
-            Usar outro número
+            {t('checkout.identification.use_other_number')}
           </button>
         </div>
 
         <p className="text-xs text-gray-500 text-center">
-          Se não é você, clique em &quot;Usar outro número&quot; para autenticar com outro telefone
+          {t('checkout.identification.not_you_hint')}
         </p>
       </div>
     );
@@ -211,9 +213,9 @@ export default function IdentificationPage({ storeId, onComplete }: Identificati
   return (
     <div className="space-y-6">
       <div className="text-center">
-        <h2 className="text-xl font-semibold text-gray-900 mb-2">Identificação</h2>
+        <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('checkout.identification.title')}</h2>
         <p className="text-gray-600">
-          Precisamos do seu telefone (WhatsApp) para confirmar seu pedido
+          {t('checkout.identification.subtitle')}
         </p>
       </div>
 

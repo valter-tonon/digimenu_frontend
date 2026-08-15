@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import { Loader2, Plus, MapPin, Search, Star, Home, Building, Check, ChevronRight } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import { Address } from '@/store/checkout-store';
 import { validateAddressByCep } from '@/services/customerService';
 
@@ -48,6 +49,7 @@ export default function AddressForm({
   onSelect,
   disabled = false,
 }: AddressFormProps) {
+  const { t } = useTranslation();
   // 'selected' = mostra endereço atual | 'choosing' = mostra lista de outros | 'adding' = formulário novo
   const [view, setView] = useState<'selected' | 'choosing' | 'adding'>(
     addresses.length === 0 && !selected ? 'adding' : 'selected'
@@ -75,7 +77,7 @@ export default function AddressForm({
   const handleCepSearch = async () => {
     const cep = formData.zip_code.replace(/\D/g, '');
     if (cep.length !== 8) {
-      setErrors(prev => ({ ...prev, zip_code: 'CEP deve ter 8 dígitos' }));
+      setErrors(prev => ({ ...prev, zip_code: t('checkout.address.errors.cep_8_digits') }));
       return;
     }
     setIsSearchingCep(true);
@@ -91,12 +93,12 @@ export default function AddressForm({
           state: result.data!.state || prev.state,
           zip_code: result.data!.zip_code?.replace(/(\d{5})(\d{3})/, '$1-$2') || prev.zip_code,
         }));
-        toast.success('CEP encontrado!');
+        toast.success(t('checkout.address.toasts.cep_found'));
       } else {
-        setErrors(prev => ({ ...prev, zip_code: result.message || 'CEP não encontrado' }));
+        setErrors(prev => ({ ...prev, zip_code: result.message || t('checkout.address.errors.cep_not_found') }));
       }
     } catch {
-      setErrors(prev => ({ ...prev, zip_code: 'Erro ao consultar CEP' }));
+      setErrors(prev => ({ ...prev, zip_code: t('checkout.address.errors.cep_query_error') }));
     } finally {
       setIsSearchingCep(false);
     }
@@ -104,24 +106,24 @@ export default function AddressForm({
 
   const validateForm = useCallback((): boolean => {
     const newErrors: Record<string, string> = {};
-    if (!formData.street.trim()) newErrors.street = 'Rua é obrigatória';
-    if (!formData.number.trim()) newErrors.number = 'Número é obrigatório';
-    if (!formData.neighborhood.trim()) newErrors.neighborhood = 'Bairro é obrigatório';
-    if (!formData.city.trim()) newErrors.city = 'Cidade é obrigatória';
-    if (!formData.state.trim()) newErrors.state = 'Estado é obrigatório';
+    if (!formData.street.trim()) newErrors.street = t('checkout.address.errors.street_required');
+    if (!formData.number.trim()) newErrors.number = t('checkout.address.errors.number_required');
+    if (!formData.neighborhood.trim()) newErrors.neighborhood = t('checkout.address.errors.neighborhood_required');
+    if (!formData.city.trim()) newErrors.city = t('checkout.address.errors.city_required');
+    if (!formData.state.trim()) newErrors.state = t('checkout.address.errors.state_required');
     if (!formData.zip_code.trim()) {
-      newErrors.zip_code = 'CEP é obrigatório';
+      newErrors.zip_code = t('checkout.address.errors.cep_required');
     } else {
       const numbersOnly = formData.zip_code.replace(/\D/g, '');
-      if (numbersOnly.length !== 8) newErrors.zip_code = 'CEP deve ter 8 dígitos';
+      if (numbersOnly.length !== 8) newErrors.zip_code = t('checkout.address.errors.cep_8_digits');
     }
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
-  }, [formData]);
+  }, [formData, t]);
 
   const handleSubmit = useCallback(async () => {
     if (!validateForm()) {
-      toast.error('Por favor, corrija os erros no formulário');
+      toast.error(t('checkout.address.errors.fix_errors'));
       return;
     }
     setSubmitting(true);
@@ -138,14 +140,14 @@ export default function AddressForm({
       };
       onSelect(address);
       setView('selected');
-      toast.success('Endereço adicionado!');
+      toast.success(t('checkout.address.toasts.address_added'));
     } catch (error: any) {
       console.error('Erro ao salvar endereço:', error);
-      toast.error('Erro ao salvar endereço. Tente novamente.');
+      toast.error(t('checkout.address.toasts.save_error'));
     } finally {
       setSubmitting(false);
     }
-  }, [validateForm, onSelect, formData]);
+  }, [validateForm, onSelect, formData, t]);
 
   // Endereços que NÃO são o selecionado atualmente
   const otherAddresses = addresses.filter(a => a.id !== selected?.id);
@@ -159,7 +161,7 @@ export default function AddressForm({
     if (selected) {
       return (
         <div className="space-y-3">
-          <h3 className="font-semibold text-gray-900">Endereço de Entrega</h3>
+          <h3 className="font-semibold text-gray-900">{t('checkout.address.delivery_address')}</h3>
 
           {/* Card do endereço atual */}
           <div className="bg-amber-50 border-2 border-amber-400 rounded-lg p-4">
@@ -170,12 +172,12 @@ export default function AddressForm({
               <div className="flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="font-medium text-gray-900 text-sm">
-                    {selectedWithMeta?.label || 'Endereço'}
+                    {selectedWithMeta?.label || t('checkout.address.address')}
                   </span>
                   {selectedWithMeta?.is_default && (
                     <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-xs rounded-full flex items-center gap-1">
                       <Star className="w-3 h-3" />
-                      Padrão
+                      {t('checkout.address.default')}
                     </span>
                   )}
                 </div>
@@ -188,7 +190,7 @@ export default function AddressForm({
                 </p>
                 {selected.zip_code && (
                   <p className="text-xs text-gray-500">
-                    CEP: {selected.zip_code.replace(/(\d{5})(\d{3})/, '$1-$2')}
+                    {t('checkout.address.cep')} {selected.zip_code.replace(/(\d{5})(\d{3})/, '$1-$2')}
                   </p>
                 )}
               </div>
@@ -212,7 +214,7 @@ export default function AddressForm({
             className="w-full px-4 py-2 border border-gray-300 text-gray-600 rounded-lg font-medium hover:bg-gray-50 disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
           >
             <MapPin className="w-4 h-4" />
-            {otherAddresses.length > 0 ? 'Selecionar outro endereço' : 'Cadastrar novo endereço'}
+            {otherAddresses.length > 0 ? t('checkout.address.select_other') : t('checkout.address.register_new')}
           </button>
         </div>
       );
@@ -221,10 +223,10 @@ export default function AddressForm({
     // Sem endereço selecionado e sem endereços salvos → formulário direto
     return (
       <div className="space-y-3">
-        <h3 className="font-semibold text-gray-900">Endereço de Entrega</h3>
+        <h3 className="font-semibold text-gray-900">{t('checkout.address.delivery_address')}</h3>
         <div className="text-center py-6 bg-gray-50 rounded-lg border border-dashed border-gray-300">
           <MapPin className="w-10 h-10 mx-auto mb-2 text-gray-400" />
-          <p className="text-gray-600 text-sm mb-3">Nenhum endereço cadastrado</p>
+          <p className="text-gray-600 text-sm mb-3">{t('checkout.address.none_registered')}</p>
           <button
             onClick={() => {
               setFormData({ label: '', street: '', number: '', complement: '', neighborhood: '', city: '', state: '', zip_code: '', reference: '' });
@@ -234,7 +236,7 @@ export default function AddressForm({
             className="inline-flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-white rounded-lg font-semibold hover:bg-amber-600 text-sm"
           >
             <Plus className="w-4 h-4" />
-            Cadastrar Endereço
+            {t('checkout.address.register_address')}
           </button>
         </div>
       </div>
@@ -245,7 +247,7 @@ export default function AddressForm({
   if (view === 'choosing') {
     return (
       <div className="space-y-3">
-        <h3 className="font-semibold text-gray-900">Selecionar Endereço</h3>
+        <h3 className="font-semibold text-gray-900">{t('checkout.address.select_address')}</h3>
 
         <div className="space-y-2">
           {otherAddresses.map((addr) => (
@@ -264,11 +266,11 @@ export default function AddressForm({
                 </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-medium text-gray-900 text-sm">{addr.label || 'Endereço'}</span>
+                    <span className="font-medium text-gray-900 text-sm">{addr.label || t('checkout.address.address')}</span>
                     {addr.is_default && (
                       <span className="px-2 py-0.5 bg-amber-100 text-amber-800 text-xs rounded-full flex items-center gap-1">
                         <Star className="w-3 h-3" />
-                        Padrão
+                        {t('checkout.address.default')}
                       </span>
                     )}
                   </div>
@@ -296,7 +298,7 @@ export default function AddressForm({
           className="w-full px-4 py-2.5 border border-amber-500 text-amber-600 rounded-lg font-medium hover:bg-amber-50 disabled:opacity-50 flex items-center justify-center gap-2 text-sm"
         >
           <Plus className="w-4 h-4" />
-          Cadastrar novo endereço
+          {t('checkout.address.register_new')}
         </button>
 
         {/* Voltar */}
@@ -305,7 +307,7 @@ export default function AddressForm({
           disabled={disabled}
           className="w-full px-4 py-2 text-gray-500 text-sm hover:text-gray-700"
         >
-          Voltar
+          {t('checkout.address.back')}
         </button>
       </div>
     );
@@ -314,25 +316,25 @@ export default function AddressForm({
   // ─── VIEW: Formulário de novo endereço ───
   return (
     <div className="space-y-4">
-      <h3 className="font-semibold text-gray-900">Novo Endereço de Entrega</h3>
+      <h3 className="font-semibold text-gray-900">{t('checkout.address.new_address')}</h3>
 
       <div className="bg-white rounded-lg border p-4 space-y-4">
         {/* Label */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Nome do Endereço</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{t('checkout.address.address_name')}</label>
           <input
             type="text"
             value={formData.label}
             onChange={(e) => handleInputChange('label', e.target.value)}
             className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-            placeholder="Ex: Casa, Trabalho"
+            placeholder={t('checkout.address.address_name_placeholder')}
             disabled={submitting || disabled}
           />
         </div>
 
         {/* CEP com busca */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">CEP *</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{t('checkout.address.cep_label')}</label>
           <div className="flex gap-2">
             <input
               type="text"
@@ -341,7 +343,7 @@ export default function AddressForm({
               className={`flex-1 px-3 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 ${
                 errors.zip_code ? 'border-red-300' : 'border-gray-300'
               }`}
-              placeholder="00000-000"
+              placeholder={t('checkout.address.cep_placeholder')}
               disabled={submitting || disabled}
               maxLength={9}
             />
@@ -352,7 +354,7 @@ export default function AddressForm({
               className="px-4 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50 flex items-center gap-2"
             >
               {isSearchingCep ? <Loader2 className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
-              <span className="text-sm">Buscar</span>
+              <span className="text-sm">{t('checkout.address.search')}</span>
             </button>
           </div>
           {errors.zip_code && <p className="text-red-600 text-sm mt-1">{errors.zip_code}</p>}
@@ -360,54 +362,54 @@ export default function AddressForm({
 
         {/* Rua */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Rua *</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{t('checkout.address.street')}</label>
           <input type="text" value={formData.street} onChange={(e) => handleInputChange('street', e.target.value)}
             className={`w-full px-3 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 ${errors.street ? 'border-red-300' : 'border-gray-300'}`}
-            placeholder="Ex: Rua das Flores" disabled={submitting || disabled} />
+            placeholder={t('checkout.address.street_placeholder')} disabled={submitting || disabled} />
           {errors.street && <p className="text-red-600 text-sm mt-1">{errors.street}</p>}
         </div>
 
         {/* Número e Complemento */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Número *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t('checkout.address.number')}</label>
             <input type="text" value={formData.number} onChange={(e) => handleInputChange('number', e.target.value)}
               className={`w-full px-3 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 ${errors.number ? 'border-red-300' : 'border-gray-300'}`}
-              placeholder="Ex: 123" disabled={submitting || disabled} />
+              placeholder={t('checkout.address.number_placeholder')} disabled={submitting || disabled} />
             {errors.number && <p className="text-red-600 text-sm mt-1">{errors.number}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Complemento</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t('checkout.address.complement')}</label>
             <input type="text" value={formData.complement} onChange={(e) => handleInputChange('complement', e.target.value)}
               className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-              placeholder="Ex: Apto 401" disabled={submitting || disabled} />
+              placeholder={t('checkout.address.complement_placeholder')} disabled={submitting || disabled} />
           </div>
         </div>
 
         {/* Bairro */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Bairro *</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{t('checkout.address.neighborhood')}</label>
           <input type="text" value={formData.neighborhood} onChange={(e) => handleInputChange('neighborhood', e.target.value)}
             className={`w-full px-3 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 ${errors.neighborhood ? 'border-red-300' : 'border-gray-300'}`}
-            placeholder="Ex: Centro" disabled={submitting || disabled} />
+            placeholder={t('checkout.address.neighborhood_placeholder')} disabled={submitting || disabled} />
           {errors.neighborhood && <p className="text-red-600 text-sm mt-1">{errors.neighborhood}</p>}
         </div>
 
         {/* Cidade e Estado */}
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Cidade *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t('checkout.address.city')}</label>
             <input type="text" value={formData.city} onChange={(e) => handleInputChange('city', e.target.value)}
               className={`w-full px-3 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 ${errors.city ? 'border-red-300' : 'border-gray-300'}`}
-              placeholder="Ex: São Paulo" disabled={submitting || disabled} />
+              placeholder={t('checkout.address.city_placeholder')} disabled={submitting || disabled} />
             {errors.city && <p className="text-red-600 text-sm mt-1">{errors.city}</p>}
           </div>
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Estado *</label>
+            <label className="block text-sm font-medium text-gray-700 mb-1">{t('checkout.address.state')}</label>
             <select value={formData.state} onChange={(e) => handleInputChange('state', e.target.value)}
               className={`w-full px-3 py-3 border rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white ${errors.state ? 'border-red-300' : 'border-gray-300'}`}
               disabled={submitting || disabled}>
-              <option value="">Selecione...</option>
+              <option value="">{t('checkout.address.select_option')}</option>
               {['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG',
                 'PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'
               ].map(uf => <option key={uf} value={uf}>{uf}</option>)}
@@ -418,10 +420,10 @@ export default function AddressForm({
 
         {/* Referência */}
         <div>
-          <label className="block text-sm font-medium text-gray-700 mb-1">Ponto de referência</label>
+          <label className="block text-sm font-medium text-gray-700 mb-1">{t('checkout.address.reference')}</label>
           <input type="text" value={formData.reference} onChange={(e) => handleInputChange('reference', e.target.value)}
             className="w-full px-3 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
-            placeholder="Ex: Próximo ao supermercado" disabled={submitting || disabled} />
+            placeholder={t('checkout.address.reference_placeholder')} disabled={submitting || disabled} />
         </div>
 
         {/* Botões */}
@@ -431,7 +433,7 @@ export default function AddressForm({
             disabled={submitting || disabled}
             className="flex-1 px-4 py-3 border border-gray-300 rounded-lg font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50"
           >
-            Cancelar
+            {t('checkout.address.cancel')}
           </button>
           <button
             onClick={handleSubmit}
@@ -439,7 +441,7 @@ export default function AddressForm({
             className="flex-1 px-4 py-3 bg-amber-500 text-white rounded-lg font-semibold hover:bg-amber-600 disabled:opacity-50 flex items-center justify-center gap-2"
           >
             {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
-            Salvar Endereço
+            {t('checkout.address.save_address')}
           </button>
         </div>
       </div>

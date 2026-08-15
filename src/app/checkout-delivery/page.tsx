@@ -6,6 +6,7 @@ import { useCartStore } from '@/store/cart-store';
 import { useCheckoutStore } from '@/store/checkout-store';
 import { useAppContext } from '@/hooks/useAppContext';
 import { toast } from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 import IdentificationPage from './components/IdentificationPage';
 import FinalDataPage from './components/FinalDataPage';
 
@@ -29,6 +30,7 @@ export default function CheckoutDeliveryPage() {
 }
 
 function CheckoutDeliveryContent() {
+  const { t } = useTranslation();
   const router = useRouter();
   const searchParams = useSearchParams();
   const cartItems = useCartStore(state => state.items);
@@ -50,13 +52,13 @@ function CheckoutDeliveryContent() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Erro</h1>
-          <p className="text-gray-600 mb-4">Contexto da loja não encontrado</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('checkout.error')}</h1>
+          <p className="text-gray-600 mb-4">{t('checkout.store_context_not_found')}</p>
           <button
             onClick={() => router.back()}
             className="px-6 py-2 bg-amber-500 text-white rounded-lg font-semibold hover:bg-amber-600"
           >
-            Voltar
+            {t('checkout.back')}
           </button>
         </div>
       </div>
@@ -68,13 +70,13 @@ function CheckoutDeliveryContent() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-2">Carrinho Vazio</h1>
-          <p className="text-gray-600 mb-4">Adicione itens ao carrinho antes de finalizar</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-2">{t('checkout.empty_cart_title')}</h1>
+          <p className="text-gray-600 mb-4">{t('checkout.empty_cart_desc')}</p>
           <button
             onClick={() => router.back()}
             className="px-6 py-2 bg-amber-500 text-white rounded-lg font-semibold hover:bg-amber-600"
           >
-            Voltar ao Menu
+            {t('checkout.back_to_menu')}
           </button>
         </div>
       </div>
@@ -92,12 +94,12 @@ function CheckoutDeliveryContent() {
         {/* Header */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-4">
-            <h1 className="text-2xl font-bold text-gray-900">Finalizar Pedido</h1>
+            <h1 className="text-2xl font-bold text-gray-900">{t('checkout.finish_order')}</h1>
             <button
               onClick={() => router.back()}
               className="text-gray-600 hover:text-gray-900 font-medium"
             >
-              ← Voltar
+              {t('checkout.back_arrow')}
             </button>
           </div>
 
@@ -136,8 +138,8 @@ function CheckoutDeliveryContent() {
         <div className="text-center text-sm text-gray-600">
           <p>
             {currentPage === 'identification'
-              ? 'Etapa 1 de 2: Autenticação'
-              : 'Etapa 2 de 2: Dados finais'}
+              ? t('checkout.step_1_of_2')
+              : t('checkout.step_2_of_2')}
           </p>
         </div>
       </div>
