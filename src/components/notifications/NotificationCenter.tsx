@@ -5,7 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Bell, BellOff, Volume2, VolumeX, Check, Trash2, Filter } from 'lucide-react';
 import { useNotificationStore, requestNotificationPermission } from '@/store/notification-store';
 import { formatDistanceToNow } from 'date-fns';
-import { ptBR } from 'date-fns/locale/pt-BR';
+import { useTranslation } from 'react-i18next';
+import { dateFnsLocale } from '@/i18n/dateLocale';
 
 interface NotificationCenterProps {
   onClose: () => void;
@@ -13,6 +14,7 @@ interface NotificationCenterProps {
 }
 
 export function NotificationCenter({ onClose, hasPermission }: NotificationCenterProps) {
+  const { t, i18n } = useTranslation();
   const {
     notifications,
     unreadCount,
@@ -91,13 +93,13 @@ export function NotificationCenter({ onClose, hasPermission }: NotificationCente
       transition={{ duration: 0.2, ease: "easeOut" }}
       className="w-80 max-h-96 bg-white rounded-lg shadow-xl border border-gray-200 overflow-hidden"
       role="dialog"
-      aria-label="Central de notificações"
+      aria-label={t('notifications.center_label')}
     >
       {/* Header */}
       <div className="flex items-center justify-between p-4 border-b border-gray-100 bg-gradient-to-r from-amber-50 to-orange-50">
         <div className="flex items-center gap-2">
           <Bell className="h-5 w-5 text-amber-600" />
-          <h3 className="font-semibold text-gray-800">Notificações</h3>
+          <h3 className="font-semibold text-gray-800">{t('notifications.title')}</h3>
           {unreadCount > 0 && (
             <motion.span
               initial={{ scale: 0 }}
@@ -116,7 +118,7 @@ export function NotificationCenter({ onClose, hasPermission }: NotificationCente
             whileTap={{ scale: 0.9 }}
             onClick={toggleSound}
             className="p-1 text-gray-500 hover:text-amber-600 transition-colors"
-            aria-label={soundEnabled ? 'Desativar som' : 'Ativar som'}
+            aria-label={soundEnabled ? t('notifications.sound_off') : t('notifications.sound_on')}
           >
             {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
           </motion.button>
@@ -127,7 +129,7 @@ export function NotificationCenter({ onClose, hasPermission }: NotificationCente
             whileTap={{ scale: 0.9 }}
             onClick={onClose}
             className="p-1 text-gray-500 hover:text-red-600 transition-colors"
-            aria-label="Fechar central de notificações"
+            aria-label={t('notifications.close')}
           >
             <X className="h-4 w-4" />
           </motion.button>
@@ -151,7 +153,11 @@ export function NotificationCenter({ onClose, hasPermission }: NotificationCente
                     : 'bg-white text-gray-600 hover:bg-gray-100 border border-gray-200'
                 }`}
               >
-                {filterType === 'all' ? 'Todas' : filterType === 'unread' ? 'Não lidas' : 'Lidas'}
+                {filterType === 'all'
+                  ? t('notifications.filter_all')
+                  : filterType === 'unread'
+                    ? t('notifications.filter_unread')
+                    : t('notifications.filter_read')}
               </motion.button>
             ))}
           </div>
@@ -167,7 +173,7 @@ export function NotificationCenter({ onClose, hasPermission }: NotificationCente
         >
           <div className="flex items-center gap-2">
             <BellOff className="h-4 w-4 text-blue-600" />
-            <span className="text-sm text-blue-800">Ativar notificações push</span>
+            <span className="text-sm text-blue-800">{t('notifications.enable_push')}</span>
             <motion.button
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
@@ -175,7 +181,7 @@ export function NotificationCenter({ onClose, hasPermission }: NotificationCente
               disabled={isRequestingPermission}
               className="ml-auto px-3 py-1 text-xs bg-blue-600 text-white rounded-full hover:bg-blue-700 transition-colors disabled:opacity-50"
             >
-              {isRequestingPermission ? 'Ativando...' : 'Ativar'}
+              {isRequestingPermission ? t('notifications.enabling') : t('notifications.enable')}
             </motion.button>
           </div>
         </motion.div>
@@ -193,10 +199,10 @@ export function NotificationCenter({ onClose, hasPermission }: NotificationCente
               <Bell className="h-12 w-12 mx-auto mb-3 text-gray-300" />
               <p className="text-sm">
                 {filter === 'all'
-                  ? 'Nenhuma notificação ainda'
+                  ? t('notifications.empty_all')
                   : filter === 'unread'
-                    ? 'Todas as notificações foram lidas'
-                    : 'Nenhuma notificação lida'
+                    ? t('notifications.empty_unread')
+                    : t('notifications.empty_read')
                 }
               </p>
             </motion.div>
@@ -231,7 +237,7 @@ export function NotificationCenter({ onClose, hasPermission }: NotificationCente
                             whileTap={{ scale: 0.9 }}
                             onClick={() => markAsRead(notification.id)}
                             className="p-1 text-gray-400 hover:text-green-600 transition-colors"
-                            aria-label="Marcar como lida"
+                            aria-label={t('notifications.mark_as_read')}
                           >
                             <Check className="h-3 w-3" />
                           </motion.button>
@@ -241,7 +247,7 @@ export function NotificationCenter({ onClose, hasPermission }: NotificationCente
                           whileTap={{ scale: 0.9 }}
                           onClick={() => removeNotification(notification.id)}
                           className="p-1 text-gray-400 hover:text-red-600 transition-colors"
-                          aria-label="Remover notificação"
+                          aria-label={t('notifications.remove')}
                         >
                           <Trash2 className="h-3 w-3" />
                         </motion.button>
@@ -256,7 +262,7 @@ export function NotificationCenter({ onClose, hasPermission }: NotificationCente
                       <span className="text-xs text-gray-400">
                         {formatDistanceToNow(new Date(notification.timestamp), {
                           addSuffix: true,
-                          locale: ptBR
+                          locale: dateFnsLocale(i18n.language)
                         })}
                       </span>
 
@@ -279,7 +285,7 @@ export function NotificationCenter({ onClose, hasPermission }: NotificationCente
         <div className="p-3 border-t border-gray-100 bg-gray-50">
           <div className="flex items-center justify-between">
             <span className="text-xs text-gray-500">
-              {unreadCount} não lida{unreadCount !== 1 ? 's' : ''}
+              {t('notifications.unread_count', { count: unreadCount })}
             </span>
 
             <div className="flex gap-2">
@@ -289,7 +295,7 @@ export function NotificationCenter({ onClose, hasPermission }: NotificationCente
                 onClick={markAllAsRead}
                 className="text-xs text-blue-600 hover:text-blue-800 transition-colors"
               >
-                Marcar todas como lidas
+                {t('notifications.mark_all_read')}
               </motion.button>
 
               <motion.button
@@ -298,7 +304,7 @@ export function NotificationCenter({ onClose, hasPermission }: NotificationCente
                 onClick={clearAll}
                 className="text-xs text-red-600 hover:text-red-800 transition-colors"
               >
-                Limpar todas
+                {t('notifications.clear_all')}
               </motion.button>
             </div>
           </div>

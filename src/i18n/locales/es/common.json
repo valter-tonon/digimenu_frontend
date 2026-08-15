@@ -125,7 +125,15 @@
     "sending": "Enviando...",
     "go_to_checkout": "Ir al checkout",
     "send_order": "Enviar pedido",
-    "store_closed": "Tienda cerrada"
+    "store_closed": "Tienda cerrada",
+    "page_title": "Carrito",
+    "empty_desc_table": "Agrega algunos artículos a tu carrito para empezar.",
+    "see_menu": "Ver el menú",
+    "items_count": "Artículos ({{count}})",
+    "total_label": "Total",
+    "finish_order_lower": "Finalizar el pedido",
+    "invalid_params_title": "Parámetros inválidos",
+    "invalid_params_desc": "No se encontraron el Store ID o el Table ID."
   },
   "toasts": {
     "cart_cleared_invalid": "El carrito se vació por un formato inválido. Agrega los productos de nuevo.",
@@ -693,5 +701,27 @@
         "cep_not_found": "Código postal no encontrado."
       }
     }
+  },
+  "notifications": {
+    "center_label": "Centro de notificaciones",
+    "title": "Notificaciones",
+    "sound_on": "Activar el sonido",
+    "sound_off": "Desactivar el sonido",
+    "close": "Cerrar el centro de notificaciones",
+    "filter_all": "Todas",
+    "filter_unread": "No leídas",
+    "filter_read": "Leídas",
+    "enable_push": "Activar las notificaciones push",
+    "enabling": "Activando...",
+    "enable": "Activar",
+    "empty_all": "Todavía no hay notificaciones",
+    "empty_unread": "Todas las notificaciones fueron leídas",
+    "empty_read": "No hay notificaciones leídas",
+    "mark_as_read": "Marcar como leída",
+    "remove": "Quitar la notificación",
+    "unread_count_one": "{{count}} no leída",
+    "unread_count_other": "{{count}} no leídas",
+    "mark_all_read": "Marcar todas como leídas",
+    "clear_all": "Limpiar todas"
   }
 }

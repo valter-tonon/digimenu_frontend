@@ -125,7 +125,15 @@
     "sending": "Sending...",
     "go_to_checkout": "Go to checkout",
     "send_order": "Send order",
-    "store_closed": "Store Closed"
+    "store_closed": "Store Closed",
+    "page_title": "Cart",
+    "empty_desc_table": "Add some items to your cart to get started.",
+    "see_menu": "View the menu",
+    "items_count": "Items ({{count}})",
+    "total_label": "Total",
+    "finish_order_lower": "Place the order",
+    "invalid_params_title": "Invalid parameters",
+    "invalid_params_desc": "Store ID or Table ID not found."
   },
   "toasts": {
     "cart_cleared_invalid": "Cart was cleared due to an invalid format. Please add the products again.",
@@ -693,5 +701,27 @@
         "cep_not_found": "Postal code not found."
       }
     }
+  },
+  "notifications": {
+    "center_label": "Notification center",
+    "title": "Notifications",
+    "sound_on": "Turn sound on",
+    "sound_off": "Turn sound off",
+    "close": "Close the notification center",
+    "filter_all": "All",
+    "filter_unread": "Unread",
+    "filter_read": "Read",
+    "enable_push": "Enable push notifications",
+    "enabling": "Enabling...",
+    "enable": "Enable",
+    "empty_all": "No notifications yet",
+    "empty_unread": "All notifications have been read",
+    "empty_read": "No read notifications",
+    "mark_as_read": "Mark as read",
+    "remove": "Remove the notification",
+    "unread_count_one": "{{count}} unread",
+    "unread_count_other": "{{count}} unread",
+    "mark_all_read": "Mark all as read",
+    "clear_all": "Clear all"
   }
 }

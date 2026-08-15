@@ -5,8 +5,10 @@ import { useParams, useRouter } from 'next/navigation';
 import { useCartStore } from '@/store/cart-store';
 import { useStoreStatus } from '@/infrastructure/context/StoreStatusContext';
 import { Loader2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function CartPage() {
+  const { t } = useTranslation();
   const router = useRouter();
   const params = useParams();
   const [isLoading, setIsLoading] = useState(true);
@@ -64,7 +66,7 @@ export default function CartPage() {
     }
 
     if (!isStoreOpen) {
-      alert('Restaurante fechado. Não é possível finalizar pedidos no momento.');
+      alert(t('toasts.store_closed_finish'));
       return;
     }
 
@@ -82,8 +84,8 @@ export default function CartPage() {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Parâmetros inválidos</h1>
-          <p className="text-gray-600">Store ID ou Table ID não encontrados.</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">{t('cart.invalid_params_title')}</h1>
+          <p className="text-gray-600">{t('cart.invalid_params_desc')}</p>
         </div>
       </div>
     );
@@ -100,17 +102,17 @@ export default function CartPage() {
             >
               ← Voltar
             </button>
-            <h1 className="text-2xl font-bold">Carrinho</h1>
+            <h1 className="text-2xl font-bold">{t('cart.page_title')}</h1>
           </div>
 
           <div className="bg-white rounded-lg shadow p-8 text-center">
-            <h2 className="text-xl font-semibold text-gray-900 mb-2">Carrinho vazio</h2>
-            <p className="text-gray-600 mb-6">Adicione alguns itens ao seu carrinho para começar.</p>
+            <h2 className="text-xl font-semibold text-gray-900 mb-2">{t('cart.empty_title')}</h2>
+            <p className="text-gray-600 mb-6">{t('cart.empty_desc_table')}</p>
             <button
               onClick={() => router.push(`/${storeId}/${tableId}`)}
               className="bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
             >
-              Ver cardápio
+              {t('cart.see_menu')}
             </button>
           </div>
         </div>
@@ -128,7 +130,7 @@ export default function CartPage() {
           >
             ← Voltar
           </button>
-          <h1 className="text-2xl font-bold">Carrinho</h1>
+          <h1 className="text-2xl font-bold">{t('cart.page_title')}</h1>
         </div>
 
         <div className="bg-white rounded-lg shadow overflow-hidden">
@@ -140,7 +142,7 @@ export default function CartPage() {
                   <div className="flex-1 min-w-0">
                     <h3 className="text-lg font-medium text-gray-900">{item.name}</h3>
                     {item.notes && (
-                      <p className="text-sm text-gray-500 mt-1">Obs: {item.notes}</p>
+                      <p className="text-sm text-gray-500 mt-1">{t('cart.observation_label')} {item.notes}</p>
                     )}
 
                     <div className="flex items-center justify-between mt-2">
@@ -183,12 +185,12 @@ export default function CartPage() {
           {/* Resumo do pedido */}
           <div className="p-4 bg-gray-50 border-t">
             <div className="flex justify-between mb-2">
-              <span>Itens ({totalItems()})</span>
+              <span>{t('cart.items_count', { count: totalItems() })}</span>
               <span>{formatPrice(totalPrice())}</span>
             </div>
 
             <div className="flex justify-between font-bold text-lg mt-2 pt-2 border-t">
-              <span>Total</span>
+              <span>{t('cart.total_label')}</span>
               <span>{formatPrice(totalPrice())}</span>
             </div>
           </div>
@@ -203,14 +205,14 @@ export default function CartPage() {
               onClick={handleSubmitOrder}
               disabled={!isStoreOpen}
             >
-              {isStoreOpen ? 'Finalizar pedido' : 'Restaurante Fechado'}
+              {isStoreOpen ? t('cart.finish_order_lower') : t('cart.store_closed')}
             </button>
 
             <button
               className="w-full mt-2 py-2 text-gray-500 flex items-center justify-center"
               onClick={() => router.push(`/${storeId}/${tableId}`)}
             >
-              Continuar comprando
+              {t('cart.continue_shopping')}
             </button>
           </div>
         </div>

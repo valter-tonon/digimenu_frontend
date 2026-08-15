@@ -125,7 +125,15 @@
     "sending": "Enviando...",
     "go_to_checkout": "Ir para checkout",
     "send_order": "Enviar pedido",
-    "store_closed": "Restaurante Fechado"
+    "store_closed": "Restaurante Fechado",
+    "page_title": "Carrinho",
+    "empty_desc_table": "Adicione alguns itens ao seu carrinho para começar.",
+    "see_menu": "Ver cardápio",
+    "items_count": "Itens ({{count}})",
+    "total_label": "Total",
+    "finish_order_lower": "Finalizar pedido",
+    "invalid_params_title": "Parâmetros inválidos",
+    "invalid_params_desc": "Store ID ou Table ID não encontrados."
   },
   "toasts": {
     "cart_cleared_invalid": "Carrinho foi limpo devido a formato inválido. Adicione os produtos novamente.",
@@ -693,5 +701,27 @@
         "cep_not_found": "CEP não encontrado."
       }
     }
+  },
+  "notifications": {
+    "center_label": "Central de notificações",
+    "title": "Notificações",
+    "sound_on": "Ativar som",
+    "sound_off": "Desativar som",
+    "close": "Fechar central de notificações",
+    "filter_all": "Todas",
+    "filter_unread": "Não lidas",
+    "filter_read": "Lidas",
+    "enable_push": "Ativar notificações push",
+    "enabling": "Ativando...",
+    "enable": "Ativar",
+    "empty_all": "Nenhuma notificação ainda",
+    "empty_unread": "Todas as notificações foram lidas",
+    "empty_read": "Nenhuma notificação lida",
+    "mark_as_read": "Marcar como lida",
+    "remove": "Remover notificação",
+    "unread_count_one": "{{count}} não lida",
+    "unread_count_other": "{{count}} não lidas",
+    "mark_all_read": "Marcar todas como lidas",
+    "clear_all": "Limpar todas"
   }
 }
