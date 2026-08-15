@@ -294,9 +294,14 @@
       "pendente": "Pending",
       "aceito": "Accepted",
       "em_preparo": "In preparation",
-      "pronto": "Ready for pickup",
+      "pronto": "Ready",
+      "saiu_entrega": "Out for delivery",
+      "entregue": "Delivered",
       "finalizado": "Completed",
-      "cancelado": "Canceled"
+      "cancelado": "Canceled",
+      "pagamento_pendente": "Payment pending",
+      "pagamento_aprovado": "Payment approved",
+      "pagamento_rejeitado": "Payment rejected"
     },
     "type": {
       "delivery": "Delivery",
@@ -307,6 +312,37 @@
       "title": "Order not found",
       "desc": "Sorry, we couldn't find any information about this order.",
       "back_to_menu": "Back to menu"
+    },
+    "list": {
+      "title": "My orders",
+      "subtitle": "Track and browse your order history",
+      "back_to_menu": "Back to menu",
+      "refresh": "Refresh now",
+      "loading": "Loading your orders...",
+      "loading_history": "Loading order history...",
+      "not_authenticated_title": "Not signed in",
+      "not_authenticated_desc": "Sign in to track your orders.",
+      "empty_title": "No orders found",
+      "empty_desc": "You haven't placed any orders yet. How about starting now?",
+      "see_menu": "View menu",
+      "current": "Orders in progress",
+      "past": "Past orders",
+      "order_number": "Order #{{id}}",
+      "at": "at",
+      "status": "Status",
+      "items": "Items",
+      "addons": "Add-ons:",
+      "qty": "Qty:",
+      "repeat": "Reorder",
+      "contact_store": "Contact the store",
+      "repeated": "Order repeated! {{count}} item(s) added to the cart",
+      "whatsapp_message": "Hi! I'd like to talk about order #{{id}}.",
+      "errors": {
+        "phone_not_found": "Customer phone not found. Sign in to see your orders.",
+        "fetch_failed": "We couldn't load your orders. Please try again in a few moments.",
+        "no_items": "This order has no items",
+        "whatsapp_not_configured": "WhatsApp number not configured for this store."
+      }
     },
     "success": {
       "title": "Order confirmed!",

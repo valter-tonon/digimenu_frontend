@@ -294,9 +294,14 @@
       "pendente": "Pendiente",
       "aceito": "Aceptado",
       "em_preparo": "En preparación",
-      "pronto": "Listo para retirar",
+      "pronto": "Listo",
+      "saiu_entrega": "En camino",
+      "entregue": "Entregado",
       "finalizado": "Finalizado",
-      "cancelado": "Cancelado"
+      "cancelado": "Cancelado",
+      "pagamento_pendente": "Pago pendiente",
+      "pagamento_aprovado": "Pago aprobado",
+      "pagamento_rejeitado": "Pago rechazado"
     },
     "type": {
       "delivery": "Delivery",
@@ -307,6 +312,37 @@
       "title": "Pedido no encontrado",
       "desc": "Lo sentimos, no pudimos encontrar información sobre este pedido.",
       "back_to_menu": "Volver al menú"
+    },
+    "list": {
+      "title": "Mis pedidos",
+      "subtitle": "Sigue y consulta el historial de tus pedidos",
+      "back_to_menu": "Volver al menú",
+      "refresh": "Actualizar ahora",
+      "loading": "Cargando tus pedidos...",
+      "loading_history": "Cargando el historial de pedidos...",
+      "not_authenticated_title": "No autenticado",
+      "not_authenticated_desc": "Inicia sesión para seguir tus pedidos.",
+      "empty_title": "No se encontró ningún pedido",
+      "empty_desc": "Todavía no hiciste ningún pedido. ¿Qué tal empezar ahora?",
+      "see_menu": "Ver el menú",
+      "current": "Pedidos en curso",
+      "past": "Pedidos anteriores",
+      "order_number": "Pedido #{{id}}",
+      "at": "a las",
+      "status": "Estado",
+      "items": "Artículos",
+      "addons": "Adicionales:",
+      "qty": "Cant.:",
+      "repeat": "Repetir pedido",
+      "contact_store": "Contactar con el local",
+      "repeated": "¡Pedido repetido! {{count}} artículo(s) agregado(s) al carrito",
+      "whatsapp_message": "¡Hola! Quisiera hablar sobre el pedido #{{id}}.",
+      "errors": {
+        "phone_not_found": "No se encontró el teléfono del cliente. Inicia sesión para ver tus pedidos.",
+        "fetch_failed": "No pudimos obtener los pedidos. Inténtalo de nuevo en unos instantes.",
+        "no_items": "Este pedido no tiene artículos",
+        "whatsapp_not_configured": "Número de WhatsApp no configurado para este local."
+      }
     },
     "success": {
       "title": "¡Pedido confirmado!",

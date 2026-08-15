@@ -14,16 +14,19 @@ import { useCheckoutStore } from '@/store/checkout-store';
 import { useCartStore } from '@/store/cart-store';
 import { whatsappAuthService } from '@/services/whatsappAuth';
 import { toast } from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
+import { orderStatusLabel, orderTypeLabel, orderTypeIcon, orderPaymentLabel } from '@/i18n/orderLabels';
 
 const POLLING_INTERVAL = 30000; // 30 segundos
 
 // Componente de carregamento para o Suspense
 function OrdersLoading() {
+  const { t } = useTranslation();
   return (
     <div className="flex items-center justify-center min-h-screen">
       <div className="text-center">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-amber-500 mx-auto"></div>
-        <p className="mt-4 text-gray-600">Carregando histórico de pedidos...</p>
+        <p className="mt-4 text-gray-600">{t('orders.list.loading_history')}</p>
       </div>
     </div>
   );
@@ -39,6 +42,7 @@ export default function OrdersPageWrapper() {
 }
 
 function OrdersPage() {
+  const { t, i18n } = useTranslation();
   const params = useParams();
   const router = useRouter();
   const storeId = (params?.storeId as string) || '';
@@ -123,7 +127,7 @@ function OrdersPage() {
       setError(null);
 
       if (!phoneToUse) {
-        setError('Telefone do cliente não encontrado. Faça login para ver seus pedidos.');
+        setError(t('orders.list.errors.phone_not_found'));
         setOrdersLoading(false);
         return;
       }
@@ -133,7 +137,7 @@ function OrdersPage() {
       setLastUpdate(new Date());
     } catch (err: any) {
       console.error('Erro ao buscar pedidos:', err);
-      setError('Não foi possível buscar os pedidos. Tente novamente em alguns instantes.');
+      setError(t('orders.list.errors.fetch_failed'));
     } finally {
       setOrdersLoading(false);
       setIsRefreshing(false);
@@ -167,7 +171,7 @@ function OrdersPage() {
 
   const handleRepeatOrder = (order: Order) => {
     if (!order.items || order.items.length === 0) {
-      toast.error('Este pedido não possui itens');
+      toast.error(t('orders.list.errors.no_items'));
       return;
     }
 
@@ -190,7 +194,7 @@ function OrdersPage() {
       useCartStore.getState().addItem(cartItem);
     });
 
-    toast.success(`Pedido repetido! ${order.items.length} item(ns) adicionado ao carrinho`);
+    toast.success(t('orders.list.repeated', { count: order.items.length }));
     // Redirecionar para o menu com storeId
     router.push(`/${storeId}`);
   };
@@ -199,11 +203,11 @@ function OrdersPage() {
     const whatsappPhone = tenantData?.whatsapp_contact_phone;
 
     if (!whatsappPhone) {
-      toast.error("Número de WhatsApp não configurado para esta loja.");
+      toast.error(t('orders.list.errors.whatsapp_not_configured'));
       return;
     }
 
-    const message = `Olá! Gostaria de falar sobre o pedido #${order.identify}.`;
+    const message = t('orders.list.whatsapp_message', { id: order.identify });
     const cleanPhone = whatsappPhone.replace(/\D/g, "");
     const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 
@@ -228,59 +232,20 @@ function OrdersPage() {
     return colorMap[status] || { bg: 'bg-gray-100', text: 'text-gray-800' };
   };
 
-  const getStatusLabel = (status: string) => {
-    const statusMap: Record<string, string> = {
-      'pendente': 'Pendente',
-      'aceito': 'Aceito',
-      'em_preparo': 'Em Preparo',
-      'pronto': 'Pronto',
-      'saiu_entrega': 'Saiu para Entrega',
-      'entregue': 'Entregue',
-      'finalizado': 'Finalizado',
-      'cancelado': 'Cancelado',
-      'pagamento_pendente': 'Pagamento Pendente',
-      'pagamento_aprovado': 'Pagamento Aprovado',
-      'pagamento_rejeitado': 'Pagamento Rejeitado',
-    };
-    return statusMap[status] || status;
-  };
+  const getStatusLabel = (status: string) => orderStatusLabel(t, status);
 
-  const getTypeIcon = (type: string) => {
-    const typeMap: Record<string, string> = {
-      'delivery': '🚗',
-      'takeout': '🏪',
-      'table': '🍽️',
-    };
-    return typeMap[type] || '📦';
-  };
+  const getTypeIcon = (type: string) => orderTypeIcon(type);
 
-  const getTypeLabel = (type: string) => {
-    const typeMap: Record<string, string> = {
-      'delivery': 'Delivery',
-      'takeout': 'Retirada',
-      'table': 'Mesa',
-    };
-    return typeMap[type] || type;
-  };
+  const getTypeLabel = (type: string) => orderTypeLabel(t, type);
 
-  const getPaymentLabel = (method: string | undefined) => {
-    if (!method) return null;
-    const paymentMap: Record<string, string> = {
-      'cash': 'Dinheiro',
-      'dinheiro': 'Dinheiro',
-      'credit_card': 'Cartão de Crédito',
-      'debit_card': 'Cartão de Débito',
-      'pix': 'PIX',
-    };
-    return paymentMap[method] || method;
-  };
+  const getPaymentLabel = (method: string | undefined) => orderPaymentLabel(t, method);
 
   const formatDateTime = (dateString: string | undefined) => {
     if (!dateString) return { date: '', time: '' };
     try {
       const date = new Date(dateString);
-      const formattedDate = date.toLocaleDateString('pt-BR');
-      const formattedTime = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+      const formattedDate = date.toLocaleDateString(i18n.language);
+      const formattedTime = date.toLocaleTimeString(i18n.language, { hour: '2-digit', minute: '2-digit' });
       return { date: formattedDate, time: formattedTime };
     } catch {
       return { date: dateString, time: '' };
@@ -298,16 +263,16 @@ function OrdersPage() {
         <div className="flex justify-between items-start">
           <div className="flex-1">
             <p className="font-medium text-gray-800">{item.product_name}</p>
-            <p className="text-gray-500 text-xs">Qtd: {item.quantity} x R$ {item.price.toFixed(2)}</p>
+            <p className="text-gray-500 text-xs">{t('orders.list.qty')} {item.quantity} x R$ {item.price.toFixed(2)}</p>
             {item.comments && (
-              <p className="text-gray-400 text-xs mt-0.5 italic">Obs: {item.comments}</p>
+              <p className="text-gray-400 text-xs mt-0.5 italic">{t('orders.success.obs')} {item.comments}</p>
             )}
           </div>
           <span className="font-semibold text-gray-700 ml-2">R$ {(item.price * item.quantity).toFixed(2)}</span>
         </div>
         {addons.length > 0 && (
           <div className="mt-1.5 ml-3 pl-2 border-l-2 border-amber-200 space-y-0.5">
-            <p className="text-xs font-semibold text-amber-700">Adicionais:</p>
+            <p className="text-xs font-semibold text-amber-700">{t('orders.list.addons')}</p>
             {addons.map((addon, i) => (
               <div key={i} className="flex justify-between items-center text-xs text-gray-600">
                 <span>+ {addon.name}{addon.quantity && addon.quantity > 1 ? ` (x${addon.quantity})` : ''}</span>
@@ -350,7 +315,7 @@ function OrdersPage() {
         <div className="max-w-2xl mx-auto">
           {/* Breadcrumb */}
           <div className="mb-4">
-            <Breadcrumb items={getBreadcrumbItems('Meus Pedidos')} />
+            <Breadcrumb items={getBreadcrumbItems(t('orders.list.title'))} />
           </div>
 
           {/* Título com botão voltar e refresh */}
@@ -361,19 +326,19 @@ function OrdersPage() {
                 className="flex items-center gap-2 px-4 py-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-colors"
               >
                 <ArrowLeft className="w-5 h-5" />
-                <span>Voltar ao Cardápio</span>
+                <span>{t('orders.list.back_to_menu')}</span>
               </button>
             </div>
             <div className="flex items-center justify-between">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900 mb-1">Meus Pedidos</h1>
-                <p className="text-gray-600">Acompanhe e veja o histórico dos seus pedidos</p>
+                <h1 className="text-3xl font-bold text-gray-900 mb-1">{t('orders.list.title')}</h1>
+                <p className="text-gray-600">{t('orders.list.subtitle')}</p>
               </div>
               <button
                 onClick={handleManualRefresh}
                 disabled={isRefreshing || ordersLoading}
                 className="p-2 text-gray-600 hover:text-amber-600 disabled:opacity-50 transition rounded-lg hover:bg-gray-100"
-                title="Atualizar agora"
+                title={t('orders.list.refresh')}
               >
                 <RotateCw className={`w-5 h-5 ${isRefreshing ? 'animate-spin' : ''}`} />
               </button>
@@ -385,7 +350,7 @@ function OrdersPage() {
             <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-6 flex gap-3">
               <AlertCircle className="w-5 h-5 text-red-600 flex-shrink-0 mt-0.5" />
               <div className="flex-1">
-                <p className="text-red-800 font-medium">Erro</p>
+                <p className="text-red-800 font-medium">{t('checkout.error')}</p>
                 <p className="text-red-700 text-sm mt-1">{error}</p>
               </div>
             </div>
@@ -395,7 +360,7 @@ function OrdersPage() {
           {ordersLoading && (
             <div className="bg-white rounded-lg shadow-sm border p-8 text-center">
               <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-amber-500 mx-auto mb-4"></div>
-              <p className="text-gray-600">Carregando seus pedidos...</p>
+              <p className="text-gray-600">{t('orders.list.loading')}</p>
             </div>
           )}
 
@@ -403,13 +368,13 @@ function OrdersPage() {
           {!customerPhone && !ordersLoading && (
             <div className="bg-white rounded-lg shadow-sm border p-8 text-center">
               <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Não autenticado</h2>
-              <p className="text-gray-600 mb-6">Faça login para acompanhar seus pedidos.</p>
+              <h2 className="text-xl font-bold text-gray-900 mb-2">{t('orders.list.not_authenticated_title')}</h2>
+              <p className="text-gray-600 mb-6">{t('orders.list.not_authenticated_desc')}</p>
               <button
                 onClick={navigateToMenu}
                 className="bg-amber-500 text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600"
               >
-                Voltar ao Cardápio
+                {t('orders.list.back_to_menu')}
               </button>
             </div>
           )}
@@ -418,13 +383,13 @@ function OrdersPage() {
           {customerPhone && !ordersLoading && orders.length === 0 && !error && (
             <div className="bg-white rounded-lg shadow-sm border p-8 text-center">
               <AlertCircle className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h2 className="text-xl font-bold text-gray-900 mb-2">Nenhum pedido encontrado</h2>
-              <p className="text-gray-600 mb-6">Você ainda não fez nenhum pedido. Que tal começar agora?</p>
+              <h2 className="text-xl font-bold text-gray-900 mb-2">{t('orders.list.empty_title')}</h2>
+              <p className="text-gray-600 mb-6">{t('orders.list.empty_desc')}</p>
               <button
                 onClick={navigateToMenu}
                 className="bg-amber-500 text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600"
               >
-                Ver Cardápio
+                {t('orders.list.see_menu')}
               </button>
             </div>
           )}
@@ -434,7 +399,7 @@ function OrdersPage() {
             <div className="mb-8">
               <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
                 <Clock className="w-5 h-5 text-amber-600" />
-                Pedidos em Andamento
+                {t('orders.list.current')}
               </h2>
 
               <div className="space-y-4">
@@ -454,11 +419,11 @@ function OrdersPage() {
                         <div className="flex items-center gap-4 flex-1">
                           <div className="text-3xl">{getTypeIcon(order.type)}</div>
                           <div className="text-left flex-1">
-                            <p className="font-bold text-gray-900">Pedido #{order.identify}</p>
+                            <p className="font-bold text-gray-900">{t('orders.list.order_number', { id: order.identify })}</p>
                             <div className="text-sm text-gray-600 space-y-1">
                               <div>
                                 {formatDateTime(order.created_at).time && (
-                                  <span>{formatDateTime(order.created_at).date} às {formatDateTime(order.created_at).time}</span>
+                                  <span>{formatDateTime(order.created_at).date} {t('orders.list.at')} {formatDateTime(order.created_at).time}</span>
                                 )}
                                 {!formatDateTime(order.created_at).time && (
                                   <span>{order.date}</span>
@@ -489,7 +454,7 @@ function OrdersPage() {
                         <div className="border-t bg-gray-50 p-4 space-y-4">
                           {/* Status Timeline */}
                           <div className="space-y-2">
-                            <p className="text-sm font-bold text-gray-900">Status</p>
+                            <p className="text-sm font-bold text-gray-900">{t('orders.list.status')}</p>
                             <div className="space-y-2">
                               {['pendente', 'aceito', 'em_preparo', 'pronto', 'finalizado'].map((status, index) => {
                                 const statusList = ['pendente', 'aceito', 'em_preparo', 'pronto', 'finalizado'];
@@ -515,7 +480,7 @@ function OrdersPage() {
                           {/* Items */}
                           {order.items && order.items.length > 0 && (
                             <div className="space-y-2">
-                              <p className="text-sm font-bold text-gray-900">Itens</p>
+                              <p className="text-sm font-bold text-gray-900">{t('orders.list.items')}</p>
                               <div className="space-y-2">
                                 {order.items.map((item, index) => renderOrderItem(item, index))}
                               </div>
@@ -529,7 +494,7 @@ function OrdersPage() {
                                 onClick={() => handleRepeatOrder(order)}
                                 className="w-full border border-amber-500 text-amber-600 px-3 py-2 rounded text-xs font-medium hover:bg-amber-50"
                               >
-                                Repetir Pedido
+                                {t('orders.list.repeat')}
                               </button>
                             )}
                             {order.status !== 'entregue' && order.status !== 'finalizado' && (
@@ -537,7 +502,7 @@ function OrdersPage() {
                                 onClick={() => handleContactStore(order)}
                                 className="w-full border border-green-500 text-green-600 px-3 py-2 rounded text-xs font-medium hover:bg-green-50"
                               >
-                                Contatar Loja
+                                {t('orders.list.contact_store')}
                               </button>
                             )}
                           </div>
@@ -556,7 +521,7 @@ function OrdersPage() {
             <div>
               <h2 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
                 <CheckCircle className="w-5 h-5 text-gray-400" />
-                Pedidos Anteriores
+                {t('orders.list.past')}
               </h2>
 
               <div className="space-y-2">
@@ -580,7 +545,7 @@ function OrdersPage() {
                             <div className="text-gray-600 space-y-1">
                               <div>
                                 {formatDateTime(order.created_at).time && (
-                                  <span>{formatDateTime(order.created_at).date} às {formatDateTime(order.created_at).time}</span>
+                                  <span>{formatDateTime(order.created_at).date} {t('orders.list.at')} {formatDateTime(order.created_at).time}</span>
                                 )}
                                 {!formatDateTime(order.created_at).time && (
                                   <span>{order.date}</span>
@@ -612,14 +577,14 @@ function OrdersPage() {
                             onClick={() => handleRepeatOrder(order)}
                             className="w-full mt-2 border border-amber-500 text-amber-600 px-3 py-1 rounded text-xs font-medium hover:bg-amber-50"
                           >
-                            Repetir Pedido
+                            {t('orders.list.repeat')}
                           </button>
                           {order.status !== 'entregue' && order.status !== 'finalizado' && (
                             <button
                               onClick={() => handleContactStore(order)}
                               className="w-full mt-1 border border-green-500 text-green-600 px-3 py-1 rounded text-xs font-medium hover:bg-green-50"
                             >
-                              Contatar Loja
+                              {t('orders.list.contact_store')}
                             </button>
                           )}
                         </div>
@@ -638,7 +603,7 @@ function OrdersPage() {
                 onClick={navigateToMenu}
                 className="bg-amber-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-amber-600 transition-colors"
               >
-                Fazer Novo Pedido
+                {t('orders.success.new_order')}
               </button>
             </div>
           )}
@@ -665,7 +630,7 @@ function OrdersPage() {
                     className="h-8 w-auto"
                   />
                 </div>
-                <p className="text-sm text-gray-400">© {new Date().getFullYear()} Todos os direitos reservados</p>
+                <p className="text-sm text-gray-400">© {new Date().getFullYear()} {t('menu.footer.rights')}</p>
               </div>
             </div>
           </div>

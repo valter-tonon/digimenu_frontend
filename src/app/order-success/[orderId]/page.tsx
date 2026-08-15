@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle, Clock, ArrowRight } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { orderStatusLabel, orderTypeLabel, orderTypeIcon, orderPaymentLabel } from '@/i18n/orderLabels';
 
 interface OrderAddon {
   id: number;
@@ -83,34 +84,11 @@ export default function OrderSuccessPage() {
     return statusMap[status] || 'bg-gray-50 border-gray-200';
   };
 
-  const getStatusLabel = (status: string) => {
-    const key = `orders.status.${status}`;
-    const label = t(key);
-    return label === key ? status : label;
-  };
+  const getStatusLabel = (status: string) => orderStatusLabel(t, status);
 
-  const getTypeLabel = (type: string) => {
-    const icons: Record<string, string> = {
-      'delivery': '🚗',
-      'takeout': '🏪',
-      'table': '🍽️',
-    };
-    const key = `orders.type.${type}`;
-    const label = t(key);
-    return label === key ? type : `${icons[type]} ${label}`;
-  };
+  const getTypeLabel = (type: string) => `${orderTypeIcon(type)} ${orderTypeLabel(t, type)}`;
 
-  const getPaymentLabel = (method: string) => {
-    const keyByMethod: Record<string, string> = {
-      'cash': 'cash',
-      'dinheiro': 'cash',
-      'credit_card': 'credit_card',
-      'debit_card': 'debit_card',
-      'pix': 'pix',
-    };
-    const suffix = keyByMethod[method];
-    return suffix ? t(`checkout.payment.${suffix}`) : method;
-  };
+  const getPaymentLabel = (method: string) => orderPaymentLabel(t, method);
 
   const parseAddons = (addons: OrderAddon[] | string | undefined): OrderAddon[] => {
     if (!addons) return [];
