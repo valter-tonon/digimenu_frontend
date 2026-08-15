@@ -570,5 +570,30 @@
       "code_invalid_other": "Código inválido ({{count}} tentativas restantes)"
     },
     "phone_privacy_note": "🔒 Seu número é protegido. Você receberá um código de 6 dígitos no WhatsApp."
+  },
+  "cookies": {
+    "title": "Cookies e Privacidade",
+    "desc": "Utilizamos cookies para melhorar sua experiência, personalizar conteúdo e analisar o uso do site. Seus dados são tratados conforme nossa política de privacidade e a LGPD.",
+    "details_title": "Como usamos seus dados:",
+    "detail_id_label": "Identificação:",
+    "detail_id": "ID único para reconhecer visitas recorrentes",
+    "detail_source_label": "Fonte de acesso:",
+    "detail_source": "Como você chegou ao nosso site (WhatsApp, Google, etc.)",
+    "detail_orders_label": "Histórico de pedidos:",
+    "detail_orders": "Para facilitar pedidos futuros",
+    "detail_prefs_label": "Preferências:",
+    "detail_prefs": "Lembrar suas configurações",
+    "rights_label": "Seus direitos:",
+    "rights": "Você pode optar por não ser rastreado a qualquer momento. Os dados são armazenados localmente no seu dispositivo e não são compartilhados com terceiros.",
+    "accept": "Aceitar Cookies",
+    "decline": "Recusar",
+    "more_details": "Mais detalhes",
+    "less_details": "Menos detalhes",
+    "dismiss": "Fechar banner"
+  },
+  "menu_page": {
+    "loading": "Carregando cardápio...",
+    "redirecting": "Redirecionando para o cardápio...",
+    "load_error": "Não foi possível carregar o menu. Por favor, tente novamente mais tarde."
   }
 }

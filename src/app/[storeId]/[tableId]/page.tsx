@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { use } from 'react';
 import { useAppContext } from '@/hooks/useAppContext';
+import { useTranslation } from 'react-i18next';
 
 interface StoreTablePageProps {
   params: Promise<{
@@ -14,6 +15,7 @@ interface StoreTablePageProps {
 }
 
 export default function StoreTablePage({ params }: StoreTablePageProps) {
+  const { t } = useTranslation();
   const router = useRouter();
   const { storeId, tableId } = use(params);
   const { initializeFromParams, isLoading, isValid, error } = useAppContext();
@@ -84,7 +86,7 @@ export default function StoreTablePage({ params }: StoreTablePageProps) {
     <div className="min-h-screen bg-gray-50 flex items-center justify-center">
       <div className="text-center">
         <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-blue-600" />
-        <p className="text-gray-600">Redirecionando para o cardápio...</p>
+        <p className="text-gray-600">{t('menu_page.redirecting')}</p>
       </div>
     </div>
   );

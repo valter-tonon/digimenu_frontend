@@ -33,11 +33,13 @@ interface MenuLocales {
 
 // Componente de carregamento para o Suspense
 function MenuLoading() {
+  const { t } = useTranslation();
+
   return (
     <div className="flex items-center justify-center min-h-screen">
       <div className="text-center">
         <div className="animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-amber-500 mx-auto"></div>
-        <p className="mt-4 text-gray-600">Carregando cardápio...</p>
+        <p className="mt-4 text-gray-600">{t('menu_page.loading')}</p>
       </div>
     </div>
   );
@@ -95,7 +97,7 @@ function MenuPage({ storeId }: { storeId: string }) {
   const lastLoadedKey = useRef<string | null>(null);
 
   // Locale atual — usado para re-buscar o menu (conteúdo traduzido) quando o cliente troca o idioma
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const currentLang = i18n.language;
 
   // Extrair dados do contexto
@@ -147,7 +149,7 @@ function MenuPage({ storeId }: { storeId: string }) {
         lastLoadedKey.current = loadKey;
       } catch (error) {
         console.error('Erro ao carregar o menu:', error);
-        setError('Não foi possível carregar o menu. Por favor, tente novamente mais tarde.');
+        setError(t('menu_page.load_error'));
         setLoading(false);
       }
     };

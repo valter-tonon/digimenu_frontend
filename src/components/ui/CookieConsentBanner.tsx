@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { X, Shield, Info } from 'lucide-react';
 import { useUserTracking } from '@/hooks/useUserTracking';
+import { useTranslation } from 'react-i18next';
 
 interface CookieConsentBannerProps {
   onAccept?: () => void;
@@ -10,6 +11,7 @@ interface CookieConsentBannerProps {
 }
 
 export function CookieConsentBanner({ onAccept, onDecline }: CookieConsentBannerProps) {
+  const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
   const { isOptedOut, initializeTracking, optOut } = useUserTracking();
@@ -52,26 +54,24 @@ export function CookieConsentBanner({ onAccept, onDecline }: CookieConsentBanner
           <div className="flex-1 mr-4">
             <div className="flex items-center mb-2">
               <Shield className="w-5 h-5 text-primary mr-2" />
-              <h3 className="font-semibold text-gray-800">Cookies e Privacidade</h3>
+              <h3 className="font-semibold text-gray-800">{t('cookies.title')}</h3>
             </div>
             
             <p className="text-sm text-gray-600 mb-3">
-              Utilizamos cookies para melhorar sua experiência, personalizar conteúdo e analisar o uso do site. 
-              Seus dados são tratados conforme nossa política de privacidade e a LGPD.
+              {t('cookies.desc')}
             </p>
 
             {showDetails && (
               <div className="bg-gray-50 p-3 rounded-lg mb-3 text-sm text-gray-700">
-                <h4 className="font-medium mb-2">Como usamos seus dados:</h4>
+                <h4 className="font-medium mb-2">{t('cookies.details_title')}</h4>
                 <ul className="space-y-1 text-xs">
-                  <li>• <strong>Identificação:</strong> ID único para reconhecer visitas recorrentes</li>
-                  <li>• <strong>Fonte de acesso:</strong> Como você chegou ao nosso site (WhatsApp, Google, etc.)</li>
-                  <li>• <strong>Histórico de pedidos:</strong> Para facilitar pedidos futuros</li>
-                  <li>• <strong>Preferências:</strong> Lembrar suas configurações</li>
+                  <li>• <strong>{t('cookies.detail_id_label')}</strong> {t('cookies.detail_id')}</li>
+                  <li>• <strong>{t('cookies.detail_source_label')}</strong> {t('cookies.detail_source')}</li>
+                  <li>• <strong>{t('cookies.detail_orders_label')}</strong> {t('cookies.detail_orders')}</li>
+                  <li>• <strong>{t('cookies.detail_prefs_label')}</strong> {t('cookies.detail_prefs')}</li>
                 </ul>
                 <p className="mt-2 text-xs">
-                  <strong>Seus direitos:</strong> Você pode optar por não ser rastreado a qualquer momento. 
-                  Os dados são armazenados localmente no seu dispositivo e não são compartilhados com terceiros.
+                  <strong>{t('cookies.rights_label')}</strong> {t('cookies.rights')}
                 </p>
               </div>
             )}
@@ -81,14 +81,14 @@ export function CookieConsentBanner({ onAccept, onDecline }: CookieConsentBanner
                 onClick={handleAccept}
                 className="bg-primary text-white px-4 py-2 rounded-md text-sm font-medium hover:bg-primary-hover transition-colors"
               >
-                Aceitar Cookies
+                {t('cookies.accept')}
               </button>
               
               <button
                 onClick={handleDecline}
                 className="border border-gray-300 text-gray-700 px-4 py-2 rounded-md text-sm font-medium hover:bg-gray-50 transition-colors"
               >
-                Recusar
+                {t('cookies.decline')}
               </button>
               
               <button
@@ -96,7 +96,7 @@ export function CookieConsentBanner({ onAccept, onDecline }: CookieConsentBanner
                 className="text-primary text-sm font-medium hover:underline flex items-center"
               >
                 <Info className="w-4 h-4 mr-1" />
-                {showDetails ? 'Menos detalhes' : 'Mais detalhes'}
+                {showDetails ? t('cookies.less_details') : t('cookies.more_details')}
               </button>
             </div>
           </div>
@@ -104,7 +104,7 @@ export function CookieConsentBanner({ onAccept, onDecline }: CookieConsentBanner
           <button
             onClick={handleDismiss}
             className="p-1 text-gray-400 hover:text-gray-600 transition-colors"
-            aria-label="Fechar banner"
+            aria-label={t('cookies.dismiss')}
           >
             <X className="w-5 h-5" />
           </button>

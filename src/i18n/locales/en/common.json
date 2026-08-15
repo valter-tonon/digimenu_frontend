@@ -570,5 +570,30 @@
       "code_invalid_other": "Invalid code ({{count}} attempts left)"
     },
     "phone_privacy_note": "🔒 Your number is protected. You'll receive a 6-digit code on WhatsApp."
+  },
+  "cookies": {
+    "title": "Cookies and privacy",
+    "desc": "We use cookies to improve your experience, personalize content and analyze site usage. Your data is handled according to our privacy policy and the LGPD.",
+    "details_title": "How we use your data:",
+    "detail_id_label": "Identification:",
+    "detail_id": "Unique ID to recognize returning visits",
+    "detail_source_label": "Traffic source:",
+    "detail_source": "How you reached our site (WhatsApp, Google, etc.)",
+    "detail_orders_label": "Order history:",
+    "detail_orders": "To make future orders easier",
+    "detail_prefs_label": "Preferences:",
+    "detail_prefs": "Remembering your settings",
+    "rights_label": "Your rights:",
+    "rights": "You can opt out of tracking at any time. Data is stored locally on your device and is not shared with third parties.",
+    "accept": "Accept cookies",
+    "decline": "Decline",
+    "more_details": "More details",
+    "less_details": "Fewer details",
+    "dismiss": "Close the banner"
+  },
+  "menu_page": {
+    "loading": "Loading the menu...",
+    "redirecting": "Redirecting to the menu...",
+    "load_error": "We couldn't load the menu. Please try again later."
   }
 }
