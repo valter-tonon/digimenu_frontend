@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useRef, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 interface CodeInputProps {
   length?: number;
@@ -30,6 +31,7 @@ export const CodeInput: React.FC<CodeInputProps> = ({
   error = null,
   disabled = false
 }) => {
+  const { t } = useTranslation();
   const [code, setCode] = useState<string[]>(Array(length).fill(''));
   const inputRefs = useRef<(HTMLInputElement | null)[]>(Array(length).fill(null));
 
@@ -138,7 +140,7 @@ export const CodeInput: React.FC<CodeInputProps> = ({
               ${isLoading || disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-text'}
               focus:outline-none
             `}
-            aria-label={`Dígito ${index + 1} do código`}
+            aria-label={t('auth.code_digit', { index: index + 1 })}
           />
         ))}
       </div>

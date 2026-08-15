@@ -527,5 +527,48 @@
     "promotions": "Promotions",
     "cart": "Cart",
     "profile": "Profile"
+  },
+  "auth": {
+    "title": "Sign in",
+    "subtitle": "Enter your phone number to receive an access code",
+    "phone_label": "Phone number",
+    "phone_placeholder": "(XX) XXXXX-XXXX",
+    "sending_code": "Sending the code...",
+    "send_code": "Send code",
+    "privacy_note": "🔒 Your data is protected. You'll receive a 6-digit code on WhatsApp.",
+    "register_title": "Complete your registration",
+    "register_subtitle": "To continue, we need your full name",
+    "name_placeholder": "Your full name",
+    "code_title": "Enter the code",
+    "code_subtitle": "Enter the 6-digit code sent to",
+    "code_digit": "Code digit {{index}}",
+    "use_other_number": "Use another number",
+    "resend": "Didn't get the code? Send it again",
+    "code_expiry": "The code expires in 15 minutes. You have {{attempts}} attempts.",
+    "success_title": "Authentication successful!",
+    "success_subtitle": "Continuing with your order...",
+    "error_title": "Authentication error",
+    "request_new_code": "Request a new code",
+    "errors": {
+      "phone_required": "Please enter your phone number",
+      "check_user_failed": "Error verifying the user",
+      "request_code_failed": "Error requesting the code",
+      "validate_code_failed": "Error validating the code",
+      "name_required": "Please enter your name",
+      "name_too_short": "The name must be at least 2 characters long",
+      "code_locked": "Code locked. Request a new code.",
+      "code_wrong_locked": "Wrong code. Request a new code.",
+      "code_invalid_one": "Invalid code. {{count}} attempt left",
+      "code_invalid_other": "Invalid code. {{count}} attempts left"
+    },
+    "toasts": {
+      "success": "Authentication successful! ✅",
+      "code_sent": "Code sent via WhatsApp! 📱",
+      "code_locked": "Code locked after too many attempts",
+      "too_many_attempts": "Too many attempts. Request a new code.",
+      "code_invalid_one": "Invalid code ({{count}} attempt left)",
+      "code_invalid_other": "Invalid code ({{count}} attempts left)"
+    },
+    "phone_privacy_note": "🔒 Your number is protected. You'll receive a 6-digit code on WhatsApp."
   }
 }

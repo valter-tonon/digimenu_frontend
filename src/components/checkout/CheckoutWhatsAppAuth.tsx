@@ -18,6 +18,7 @@ import { CodeInput } from '@/components/auth/CodeInput';
 import { whatsappAuthService } from '@/services/whatsappAuth';
 import { MessageCircle, CheckCircle, AlertCircle, Phone, Loader2 } from 'lucide-react';
 import { toast } from 'react-hot-toast';
+import { useTranslation } from 'react-i18next';
 
 interface CheckoutWhatsAppAuthProps {
   storeId: string;
@@ -42,6 +43,7 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
   storeId,
   onAuthSuccess
 }) => {
+  const { t } = useTranslation();
   const router = useRouter();
   const [state, setState] = useState<AuthState>({
     step: 'phone',
@@ -58,7 +60,7 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
   // Step 1: Verificar usuário e solicitar código
   const handleRequestCode = useCallback(async () => {
     if (!state.phone.trim()) {
-      setState(prev => ({ ...prev, error: 'Por favor, insira seu número de telefone' }));
+      setState(prev => ({ ...prev, error: t('auth.errors.phone_required') }));
       return;
     }
 
@@ -72,9 +74,9 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
         setState(prev => ({
           ...prev,
           isLoading: false,
-          error: userCheck.message || 'Erro ao verificar usuário'
+          error: userCheck.message || t('auth.errors.check_user_failed')
         }));
-        toast.error(userCheck.message || 'Erro ao verificar usuário');
+        toast.error(userCheck.message || t('auth.errors.check_user_failed'));
         return;
       }
 
@@ -92,7 +94,7 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
       // Se usuário existe, enviar código diretamente
       await sendCode(state.phone, storeId);
     } catch (error: any) {
-      const errorMessage = error.response?.data?.error || error.message || 'Erro ao verificar usuário';
+      const errorMessage = error.response?.data?.error || error.message || t('auth.errors.check_user_failed');
       setState(prev => ({
         ...prev,
         isLoading: false,
@@ -124,17 +126,17 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
           locked: false
         }));
 
-        toast.success('Código enviado via WhatsApp! 📱');
+        toast.success(t('auth.toasts.code_sent'));
       } else {
         setState(prev => ({
           ...prev,
           isLoading: false,
-          error: result.message || 'Erro ao solicitar código'
+          error: result.message || t('auth.errors.request_code_failed')
         }));
-        toast.error(result.message || 'Erro ao solicitar código');
+        toast.error(result.message || t('auth.errors.request_code_failed'));
       }
     } catch (error: any) {
-      const errorMessage = error.response?.data?.error || error.message || 'Erro ao solicitar código';
+      const errorMessage = error.response?.data?.error || error.message || t('auth.errors.request_code_failed');
       setState(prev => ({
         ...prev,
         isLoading: false,
@@ -147,12 +149,12 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
   // Step 1.5: Enviar código após preencher nome
   const handleSubmitName = useCallback(async () => {
     if (!state.name.trim()) {
-      setState(prev => ({ ...prev, error: 'Por favor, insira seu nome' }));
+      setState(prev => ({ ...prev, error: t('auth.errors.name_required') }));
       return;
     }
 
     if (state.name.trim().length < 2) {
-      setState(prev => ({ ...prev, error: 'Nome deve ter pelo menos 2 caracteres' }));
+      setState(prev => ({ ...prev, error: t('auth.errors.name_too_short') }));
       return;
     }
 
@@ -180,7 +182,7 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
           code
         }));
 
-        toast.success('Autenticação bem-sucedida! ✅');
+        toast.success(t('auth.toasts.success'));
 
         // Callback se fornecido - a página pai cuidará do redirecionamento
         if (onAuthSuccess && result.user) {
@@ -205,11 +207,11 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
           setState(prev => ({
             ...prev,
             isLoading: false,
-            error: 'Código bloqueado. Solicite um novo código.',
+            error: t('auth.errors.code_locked'),
             locked: true,
             step: 'error'
           }));
-          toast.error('Código bloqueado após muitas tentativas');
+          toast.error(t('auth.toasts.code_locked'));
         } else {
           const newAttemptsLeft = Math.max(0, state.attemptsLeft - 1);
 
@@ -217,25 +219,25 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
             setState(prev => ({
               ...prev,
               isLoading: false,
-              error: 'Código incorreto. Solicite um novo código.',
+              error: t('auth.errors.code_wrong_locked'),
               step: 'error',
               attemptsLeft: 0,
               locked: true
             }));
-            toast.error('Muitas tentativas. Solicite um novo código.');
+            toast.error(t('auth.toasts.too_many_attempts'));
           } else {
             setState(prev => ({
               ...prev,
               isLoading: false,
-              error: `Código inválido. ${newAttemptsLeft} tentativa${newAttemptsLeft !== 1 ? 's' : ''} restante${newAttemptsLeft !== 1 ? 's' : ''}`,
+              error: t('auth.errors.code_invalid', { count: newAttemptsLeft }),
               attemptsLeft: newAttemptsLeft
             }));
-            toast.error(`Código inválido (${newAttemptsLeft} tentativas restantes)`);
+            toast.error(t('auth.toasts.code_invalid', { count: newAttemptsLeft }));
           }
         }
       }
     } catch (error: any) {
-      const errorMessage = error.message || 'Erro ao validar código';
+      const errorMessage = error.message || t('auth.errors.validate_code_failed');
       setState(prev => ({
         ...prev,
         isLoading: false,
@@ -282,23 +284,23 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
               </div>
             </div>
             <h2 className="text-2xl font-bold text-gray-900">
-              Autentique-se
+              {t('auth.title')}
             </h2>
             <p className="text-gray-600">
-              Insira seu número de telefone para receber um código de acesso
+              {t('auth.subtitle')}
             </p>
           </div>
 
           <div className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Número de Telefone
+                {t('auth.phone_label')}
               </label>
               <div className="relative">
                 <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 w-5 h-5 text-gray-400" />
                 <input
                   type="tel"
-                  placeholder="(XX) XXXXX-XXXX"
+                  placeholder={t('auth.phone_placeholder')}
                   value={state.phone}
                   onChange={(e) => setState(prev => ({ ...prev, phone: e.target.value }))}
                   onKeyPress={(e) => {
@@ -327,19 +329,19 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
               {state.isLoading ? (
                 <>
                   <Loader2 className="w-5 h-5 animate-spin" />
-                  <span>Enviando código...</span>
+                  <span>{t('auth.sending_code')}</span>
                 </>
               ) : (
                 <>
                   <MessageCircle className="w-5 h-5" />
-                  <span>Enviar Código</span>
+                  <span>{t('auth.send_code')}</span>
                 </>
               )}
             </button>
           </div>
 
           <p className="text-xs text-gray-500 text-center">
-            🔒 Seu número é protegido. Você receberá um código de 6 dígitos no WhatsApp.
+            {t('auth.phone_privacy_note')}
           </p>
         </div>
       )}
@@ -354,10 +356,10 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
               </div>
             </div>
             <h2 className="text-2xl font-bold text-gray-900">
-              Complete seu Cadastro
+              {t('auth.register_title')}
             </h2>
             <p className="text-gray-600">
-              Para continuar, precisamos do seu nome completo
+              {t('auth.register_subtitle')}
             </p>
             <div className="mt-2">
               <input
@@ -376,7 +378,7 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
               </label>
               <input
                 type="text"
-                placeholder="Seu nome completo"
+                placeholder={t('auth.name_placeholder')}
                 value={state.name}
                 onChange={(e) => setState(prev => ({ ...prev, name: e.target.value }))}
                 onKeyPress={(e) => {
@@ -404,12 +406,12 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
               {state.isLoading ? (
                 <>
                   <Loader2 className="w-5 h-5 animate-spin" />
-                  <span>Enviando código...</span>
+                  <span>{t('auth.sending_code')}</span>
                 </>
               ) : (
                 <>
                   <MessageCircle className="w-5 h-5" />
-                  <span>Enviar Código</span>
+                  <span>{t('auth.send_code')}</span>
                 </>
               )}
             </button>
@@ -421,12 +423,12 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
               disabled={state.isLoading}
               className="w-full py-2 px-4 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 disabled:opacity-50 transition-colors"
             >
-              Usar outro número
+              {t('auth.use_other_number')}
             </button>
           </div>
 
           <p className="text-xs text-gray-500 text-center">
-            🔒 Seus dados são protegidos. Você receberá um código de 6 dígitos no WhatsApp.
+            {t('auth.privacy_note')}
           </p>
         </div>
       )}
@@ -441,10 +443,10 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
               </div>
             </div>
             <h2 className="text-2xl font-bold text-gray-900">
-              Digite o Código
+              {t('auth.code_title')}
             </h2>
             <div className="text-gray-600 text-center">
-              <p>Insira o código de 6 dígitos enviado para</p>
+              <p>{t('auth.code_subtitle')}</p>
               <div className="mt-2">
                 <input
                   type="text"
@@ -471,7 +473,7 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
               disabled={state.isLoading}
               className="w-full py-2 px-4 border border-gray-300 text-gray-700 font-medium rounded-lg hover:bg-gray-50 disabled:opacity-50 transition-colors"
             >
-              Usar outro número
+              {t('auth.use_other_number')}
             </button>
 
             <button
@@ -479,12 +481,12 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
               disabled={state.isLoading}
               className="text-sm text-green-600 hover:text-green-700 font-medium"
             >
-              Não recebeu o código? Enviar novamente
+              {t('auth.resend')}
             </button>
           </div>
 
           <p className="text-xs text-gray-500 text-center">
-            O código expira em 15 minutos. Você tem {state.attemptsLeft} tentativas.
+            {t('auth.code_expiry', { attempts: state.attemptsLeft })}
           </p>
         </div>
       )}
@@ -500,10 +502,10 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
 
           <div className="space-y-2">
             <h2 className="text-2xl font-bold text-gray-900">
-              Autenticação Bem-sucedida!
+              {t('auth.success_title')}
             </h2>
             <p className="text-gray-600">
-              Continuando com seu pedido...
+              {t('auth.success_subtitle')}
             </p>
           </div>
 
@@ -524,7 +526,7 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
 
           <div className="text-center space-y-2">
             <h2 className="text-2xl font-bold text-gray-900">
-              Erro na Autenticação
+              {t('auth.error_title')}
             </h2>
             <p className="text-gray-600">{state.error}</p>
           </div>
@@ -533,7 +535,7 @@ export const CheckoutWhatsAppAuth: React.FC<CheckoutWhatsAppAuthProps> = ({
             onClick={handleRequestNewCode}
             className="w-full py-3 px-4 bg-green-600 hover:bg-green-700 text-white font-medium rounded-lg transition-colors"
           >
-            Solicitar Novo Código
+            {t('auth.request_new_code')}
           </button>
         </div>
       )}
