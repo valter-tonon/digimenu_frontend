@@ -289,6 +289,81 @@
       }
     }
   },
+  "errors": {
+    "copyright": "© {{year}} DigiMenu. Todos os direitos reservados.",
+    "go_home": "Ir para página inicial",
+    "back": "Voltar",
+    "or": "ou",
+    "unexpected": {
+      "title": "Erro inesperado",
+      "desc": "Ocorreu um erro ao processar sua solicitação.",
+      "back_home": "Voltar ao início",
+      "retry": "Tentar novamente"
+    },
+    "page_not_found": {
+      "title": "Página não encontrada",
+      "desc": "A página que você está procurando não existe ou não está disponível.",
+      "hint": "Para acessar o menu, você precisa de um link válido com um identificador de mesa ou loja.",
+      "back_home": "Voltar para a página inicial"
+    },
+    "restaurant": {
+      "title": "Restaurante não encontrado",
+      "desc": "O restaurante que você está tentando acessar não foi encontrado ou pode estar temporariamente indisponível.",
+      "causes_title": "Possíveis causas:",
+      "cause_qr": "QR Code inválido ou expirado",
+      "cause_unavailable": "Restaurante temporariamente indisponível",
+      "cause_link": "Link digitado incorretamente",
+      "retry": "Tentar novamente",
+      "help_title": "Precisa de ajuda?",
+      "help_desc": "Entre em contato com o suporte ou com o restaurante diretamente."
+    },
+    "table": {
+      "title": "Mesa não encontrada",
+      "desc": "A mesa que você está tentando acessar não foi encontrada no sistema do restaurante.",
+      "todo_title": "O que fazer:",
+      "todo_qr": "Verifique se escaneou o QR Code correto da sua mesa",
+      "todo_restaurant": "Certifique-se de estar no restaurante correto",
+      "todo_waiter": "Solicite ajuda ao garçom ou atendente",
+      "causes_title": "Possíveis causas:",
+      "cause_qr": "QR Code danificado ou incorreto",
+      "cause_table": "Mesa temporariamente indisponível",
+      "cause_system": "Sistema em manutenção",
+      "rescan": "Escanear QR Code novamente",
+      "help_title": "Ainda com problemas?",
+      "help_desc": "Solicite ajuda ao garçom ou funcionário do restaurante."
+    },
+    "session": {
+      "title": "Sessão expirada",
+      "desc": "Sua sessão expirou ou não foram encontradas informações válidas. Para continuar, você precisa escanear novamente o QR Code da mesa ou acessar o link do restaurante.",
+      "why_title": "Por que isso acontece?",
+      "why_cleared": "Dados temporários foram limpos do navegador",
+      "why_inactive": "Muito tempo sem atividade",
+      "why_device": "Troca de dispositivo ou navegador",
+      "how_title": "Como continuar:",
+      "how_rescan": "Escaneie novamente o QR Code da sua mesa",
+      "how_link": "Ou acesse o link direto do restaurante",
+      "how_cart": "Seus itens no carrinho serão mantidos se possível",
+      "reload": "Recarregar página",
+      "help_title": "Ainda com dificuldades?",
+      "help_desc": "Peça ajuda ao garçom para escanear o QR Code novamente.",
+      "tip_label": "Dica:",
+      "tip_text": "Para evitar isso no futuro, mantenha a aba do navegador aberta durante sua refeição."
+    },
+    "invalid": {
+      "title": "Link inválido",
+      "desc": "O link que você acessou é inválido ou está mal formatado. Verifique se digitou corretamente ou se o QR Code foi escaneado adequadamente.",
+      "how_title": "Como resolver:",
+      "how_typed": "Verifique se o link foi digitado corretamente",
+      "how_rescan": "Tente escanear o QR Code novamente",
+      "how_new_qr": "Solicite um novo QR Code ao estabelecimento",
+      "url_formats_title": "Formatos de URL válidos:",
+      "test_label": "Quer testar?",
+      "test_text": "Use este link de exemplo:",
+      "test_link": "Teste - Mesa de exemplo",
+      "help_title": "Precisa de ajuda?",
+      "help_desc": "Entre em contato com o suporte técnico ou com o estabelecimento."
+    }
+  },
   "orders": {
     "status": {
       "pendente": "Pendente",

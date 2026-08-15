@@ -1,9 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Store, AlertCircle } from 'lucide-react';
 
 export default function RestaurantNotFound() {
+  const { t } = useTranslation();
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4">
       <div className="max-w-md w-full text-center">
@@ -16,11 +19,11 @@ export default function RestaurantNotFound() {
 
         {/* Título e descrição */}
         <h1 className="text-2xl font-bold text-gray-900 mb-4">
-          Restaurante não encontrado
+          {t('errors.restaurant.title')}
         </h1>
         
         <p className="text-gray-600 mb-8 leading-relaxed">
-          O restaurante que você está tentando acessar não foi encontrado ou pode estar temporariamente indisponível.
+          {t('errors.restaurant.desc')}
         </p>
 
         {/* Alertas informativos */}
@@ -29,12 +32,12 @@ export default function RestaurantNotFound() {
             <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5 mr-3 flex-shrink-0" />
             <div className="text-left">
               <h3 className="text-sm font-medium text-amber-800 mb-1">
-                Possíveis causas:
+                {t('errors.restaurant.causes_title')}
               </h3>
               <ul className="text-sm text-amber-700 space-y-1">
-                <li>• QR Code inválido ou expirado</li>
-                <li>• Restaurante temporariamente indisponível</li>
-                <li>• Link digitado incorretamente</li>
+                <li>• {t('errors.restaurant.cause_qr')}</li>
+                <li>• {t('errors.restaurant.cause_unavailable')}</li>
+                <li>• {t('errors.restaurant.cause_link')}</li>
               </ul>
             </div>
           </div>
@@ -47,28 +50,28 @@ export default function RestaurantNotFound() {
             className="w-full bg-amber-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-amber-700 transition-colors flex items-center justify-center"
           >
             <ArrowLeft className="w-5 h-5 mr-2" />
-            Tentar novamente
+            {t('errors.restaurant.retry')}
           </button>
           
           <p className="text-sm text-gray-500">
-            ou
+            {t('errors.or')}
           </p>
           
           <Link
             href="/"
             className="block w-full bg-gray-100 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-200 transition-colors"
           >
-            Ir para página inicial
+            {t('errors.go_home')}
           </Link>
         </div>
 
         {/* Informações de contato */}
         <div className="mt-12 pt-8 border-t border-gray-200">
           <p className="text-sm text-gray-500 mb-2">
-            Precisa de ajuda?
+            {t('errors.restaurant.help_title')}
           </p>
           <p className="text-sm text-gray-600">
-            Entre em contato com o suporte ou com o restaurante diretamente.
+            {t('errors.restaurant.help_desc')}
           </p>
         </div>
 
@@ -79,7 +82,7 @@ export default function RestaurantNotFound() {
             <span className="text-gray-700 font-bold text-lg">menu</span>
           </div>
           <p className="text-xs text-gray-400">
-            © {new Date().getFullYear()} DigiMenu. Todos os direitos reservados.
+            {t('errors.copyright', { year: new Date().getFullYear() })}
           </p>
         </div>
       </div>

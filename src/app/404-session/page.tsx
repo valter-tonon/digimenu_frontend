@@ -1,9 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Clock, RefreshCw, AlertCircle } from 'lucide-react';
 
 export default function SessionExpired() {
+  const { t } = useTranslation();
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4">
       <div className="max-w-md w-full text-center">
@@ -16,11 +19,11 @@ export default function SessionExpired() {
 
         {/* Título e descrição */}
         <h1 className="text-2xl font-bold text-gray-900 mb-4">
-          Sessão expirada
+          {t('errors.session.title')}
         </h1>
         
         <p className="text-gray-600 mb-8 leading-relaxed">
-          Sua sessão expirou ou não foram encontradas informações válidas. Para continuar, você precisa escanear novamente o QR Code da mesa ou acessar o link do restaurante.
+          {t('errors.session.desc')}
         </p>
 
         {/* Alertas informativos */}
@@ -29,12 +32,12 @@ export default function SessionExpired() {
             <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5 mr-3 flex-shrink-0" />
             <div className="text-left">
               <h3 className="text-sm font-medium text-amber-800 mb-1">
-                Por que isso acontece?
+                {t('errors.session.why_title')}
               </h3>
               <ul className="text-sm text-amber-700 space-y-1">
-                <li>• Dados temporários foram limpos do navegador</li>
-                <li>• Muito tempo sem atividade</li>
-                <li>• Troca de dispositivo ou navegador</li>
+                <li>• {t('errors.session.why_cleared')}</li>
+                <li>• {t('errors.session.why_inactive')}</li>
+                <li>• {t('errors.session.why_device')}</li>
               </ul>
             </div>
           </div>
@@ -46,12 +49,12 @@ export default function SessionExpired() {
             <RefreshCw className="w-5 h-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" />
             <div className="text-left">
               <h3 className="text-sm font-medium text-blue-800 mb-1">
-                Como continuar:
+                {t('errors.session.how_title')}
               </h3>
               <ul className="text-sm text-blue-700 space-y-1">
-                <li>• Escaneie novamente o QR Code da sua mesa</li>
-                <li>• Ou acesse o link direto do restaurante</li>
-                <li>• Seus itens no carrinho serão mantidos se possível</li>
+                <li>• {t('errors.session.how_rescan')}</li>
+                <li>• {t('errors.session.how_link')}</li>
+                <li>• {t('errors.session.how_cart')}</li>
               </ul>
             </div>
           </div>
@@ -64,7 +67,7 @@ export default function SessionExpired() {
             className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center"
           >
             <RefreshCw className="w-5 h-5 mr-2" />
-            Recarregar página
+            {t('errors.session.reload')}
           </button>
           
           <button
@@ -72,7 +75,7 @@ export default function SessionExpired() {
             className="w-full bg-amber-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-amber-700 transition-colors flex items-center justify-center"
           >
             <ArrowLeft className="w-5 h-5 mr-2" />
-            Voltar
+            {t('errors.back')}
           </button>
           
           <p className="text-sm text-gray-500">
@@ -83,24 +86,24 @@ export default function SessionExpired() {
             href="/"
             className="block w-full bg-gray-100 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-200 transition-colors"
           >
-            Ir para página inicial
+            {t('errors.go_home')}
           </Link>
         </div>
 
         {/* Dica importante */}
         <div className="mt-8 p-4 bg-green-50 border border-green-200 rounded-lg">
           <p className="text-sm text-green-800">
-            <strong>💡 Dica:</strong> Para evitar isso no futuro, mantenha a aba do navegador aberta durante sua refeição.
+            <strong>💡 {t('errors.session.tip_label')}</strong> {t('errors.session.tip_text')}
           </p>
         </div>
 
         {/* Informações de contato */}
         <div className="mt-12 pt-8 border-t border-gray-200">
           <p className="text-sm text-gray-500 mb-2">
-            Ainda com dificuldades?
+            {t('errors.session.help_title')}
           </p>
           <p className="text-sm text-gray-600">
-            Peça ajuda ao garçom para escanear o QR Code novamente.
+            {t('errors.session.help_desc')}
           </p>
         </div>
 
@@ -111,7 +114,7 @@ export default function SessionExpired() {
             <span className="text-gray-700 font-bold text-lg">menu</span>
           </div>
           <p className="text-xs text-gray-400">
-            © {new Date().getFullYear()} DigiMenu. Todos os direitos reservados.
+            {t('errors.copyright', { year: new Date().getFullYear() })}
           </p>
         </div>
       </div>

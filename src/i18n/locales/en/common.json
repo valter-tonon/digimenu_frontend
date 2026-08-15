@@ -289,6 +289,81 @@
       }
     }
   },
+  "errors": {
+    "copyright": "© {{year}} DigiMenu. All rights reserved.",
+    "go_home": "Go to the home page",
+    "back": "Back",
+    "or": "or",
+    "unexpected": {
+      "title": "Unexpected error",
+      "desc": "Something went wrong while processing your request.",
+      "back_home": "Back to home",
+      "retry": "Try again"
+    },
+    "page_not_found": {
+      "title": "Page not found",
+      "desc": "The page you're looking for doesn't exist or isn't available.",
+      "hint": "To open the menu you need a valid link with a table or store identifier.",
+      "back_home": "Back to the home page"
+    },
+    "restaurant": {
+      "title": "Restaurant not found",
+      "desc": "The restaurant you're trying to reach was not found or may be temporarily unavailable.",
+      "causes_title": "Possible causes:",
+      "cause_qr": "Invalid or expired QR code",
+      "cause_unavailable": "Restaurant temporarily unavailable",
+      "cause_link": "Link typed incorrectly",
+      "retry": "Try again",
+      "help_title": "Need help?",
+      "help_desc": "Contact support or the restaurant directly."
+    },
+    "table": {
+      "title": "Table not found",
+      "desc": "The table you're trying to reach was not found in the restaurant's system.",
+      "todo_title": "What to do:",
+      "todo_qr": "Check that you scanned the right QR code for your table",
+      "todo_restaurant": "Make sure you're at the right restaurant",
+      "todo_waiter": "Ask a server or staff member for help",
+      "causes_title": "Possible causes:",
+      "cause_qr": "Damaged or incorrect QR code",
+      "cause_table": "Table temporarily unavailable",
+      "cause_system": "System under maintenance",
+      "rescan": "Scan the QR code again",
+      "help_title": "Still having trouble?",
+      "help_desc": "Ask a server or restaurant staff member for help."
+    },
+    "session": {
+      "title": "Session expired",
+      "desc": "Your session expired or no valid information was found. To continue, scan your table's QR code again or open the restaurant's link.",
+      "why_title": "Why does this happen?",
+      "why_cleared": "Temporary data was cleared from the browser",
+      "why_inactive": "Too long without activity",
+      "why_device": "Switched device or browser",
+      "how_title": "How to continue:",
+      "how_rescan": "Scan your table's QR code again",
+      "how_link": "Or open the restaurant's direct link",
+      "how_cart": "Your cart items will be kept when possible",
+      "reload": "Reload the page",
+      "help_title": "Still stuck?",
+      "help_desc": "Ask a server to help you scan the QR code again.",
+      "tip_label": "Tip:",
+      "tip_text": "To avoid this in the future, keep the browser tab open during your meal."
+    },
+    "invalid": {
+      "title": "Invalid link",
+      "desc": "The link you opened is invalid or malformed. Check that you typed it correctly or that the QR code was scanned properly.",
+      "how_title": "How to fix it:",
+      "how_typed": "Check that the link was typed correctly",
+      "how_rescan": "Try scanning the QR code again",
+      "how_new_qr": "Ask the venue for a new QR code",
+      "url_formats_title": "Valid URL formats:",
+      "test_label": "Want to try it?",
+      "test_text": "Use this example link:",
+      "test_link": "Test - Example table",
+      "help_title": "Need help?",
+      "help_desc": "Contact technical support or the venue."
+    }
+  },
   "orders": {
     "status": {
       "pendente": "Pending",

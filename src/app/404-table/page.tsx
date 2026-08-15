@@ -1,9 +1,12 @@
 'use client';
 
 import Link from 'next/link';
+import { useTranslation } from 'react-i18next';
 import { ArrowLeft, Table, AlertCircle, QrCode } from 'lucide-react';
 
 export default function TableNotFound() {
+  const { t } = useTranslation();
+
   return (
     <div className="min-h-screen bg-gray-50 flex flex-col items-center justify-center px-4">
       <div className="max-w-md w-full text-center">
@@ -16,11 +19,11 @@ export default function TableNotFound() {
 
         {/* Título e descrição */}
         <h1 className="text-2xl font-bold text-gray-900 mb-4">
-          Mesa não encontrada
+          {t('errors.table.title')}
         </h1>
         
         <p className="text-gray-600 mb-8 leading-relaxed">
-          A mesa que você está tentando acessar não foi encontrada no sistema do restaurante.
+          {t('errors.table.desc')}
         </p>
 
         {/* Alertas informativos */}
@@ -29,12 +32,12 @@ export default function TableNotFound() {
             <QrCode className="w-5 h-5 text-blue-600 mt-0.5 mr-3 flex-shrink-0" />
             <div className="text-left">
               <h3 className="text-sm font-medium text-blue-800 mb-1">
-                O que fazer:
+                {t('errors.table.todo_title')}
               </h3>
               <ul className="text-sm text-blue-700 space-y-1">
-                <li>• Verifique se escaneou o QR Code correto da sua mesa</li>
-                <li>• Certifique-se de estar no restaurante correto</li>
-                <li>• Solicite ajuda ao garçom ou atendente</li>
+                <li>• {t('errors.table.todo_qr')}</li>
+                <li>• {t('errors.table.todo_restaurant')}</li>
+                <li>• {t('errors.table.todo_waiter')}</li>
               </ul>
             </div>
           </div>
@@ -46,12 +49,12 @@ export default function TableNotFound() {
             <AlertCircle className="w-5 h-5 text-amber-600 mt-0.5 mr-3 flex-shrink-0" />
             <div className="text-left">
               <h3 className="text-sm font-medium text-amber-800 mb-1">
-                Possíveis causas:
+                {t('errors.table.causes_title')}
               </h3>
               <ul className="text-sm text-amber-700 space-y-1">
-                <li>• QR Code danificado ou incorreto</li>
-                <li>• Mesa temporariamente indisponível</li>
-                <li>• Sistema em manutenção</li>
+                <li>• {t('errors.table.cause_qr')}</li>
+                <li>• {t('errors.table.cause_table')}</li>
+                <li>• {t('errors.table.cause_system')}</li>
               </ul>
             </div>
           </div>
@@ -64,7 +67,7 @@ export default function TableNotFound() {
             className="w-full bg-blue-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-blue-700 transition-colors flex items-center justify-center"
           >
             <QrCode className="w-5 h-5 mr-2" />
-            Escanear QR Code novamente
+            {t('errors.table.rescan')}
           </button>
           
           <button
@@ -72,7 +75,7 @@ export default function TableNotFound() {
             className="w-full bg-amber-600 text-white py-3 px-6 rounded-lg font-medium hover:bg-amber-700 transition-colors flex items-center justify-center"
           >
             <ArrowLeft className="w-5 h-5 mr-2" />
-            Voltar
+            {t('errors.back')}
           </button>
           
           <p className="text-sm text-gray-500">
@@ -83,17 +86,17 @@ export default function TableNotFound() {
             href="/"
             className="block w-full bg-gray-100 text-gray-700 py-3 px-6 rounded-lg font-medium hover:bg-gray-200 transition-colors"
           >
-            Ir para página inicial
+            {t('errors.go_home')}
           </Link>
         </div>
 
         {/* Informações de contato */}
         <div className="mt-12 pt-8 border-t border-gray-200">
           <p className="text-sm text-gray-500 mb-2">
-            Ainda com problemas?
+            {t('errors.table.help_title')}
           </p>
           <p className="text-sm text-gray-600">
-            Solicite ajuda ao garçom ou funcionário do restaurante.
+            {t('errors.table.help_desc')}
           </p>
         </div>
 
@@ -104,7 +107,7 @@ export default function TableNotFound() {
             <span className="text-gray-700 font-bold text-lg">menu</span>
           </div>
           <p className="text-xs text-gray-400">
-            © {new Date().getFullYear()} DigiMenu. Todos os direitos reservados.
+            {t('errors.copyright', { year: new Date().getFullYear() })}
           </p>
         </div>
       </div>
