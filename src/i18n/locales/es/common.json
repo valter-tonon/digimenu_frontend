@@ -294,6 +294,31 @@
     "go_home": "Ir a la página de inicio",
     "back": "Volver",
     "or": "o",
+    "global": {
+      "title": "¡Ups! Algo salió mal",
+      "desc": "Ocurrió un error inesperado en la aplicación. Nuestro equipo fue notificado automáticamente.",
+      "error_id": "ID del error:",
+      "reload": "Recargar la página",
+      "go_home": "Ir al inicio",
+      "report": "Reportar el problema",
+      "support_text": "Si el problema persiste, contacta a nuestro soporte en",
+      "dev_details": "Detalles del error (desarrollo)"
+    },
+    "provider": {
+      "retrying_title": "Intentando de nuevo...",
+      "title": "Algo salió mal",
+      "reconnecting": "Intentando reconectar {{provider}}...",
+      "max_retries": "No se pudo recuperar {{provider}} después de {{max}} intentos.",
+      "try_reload": "Intenta recargar la página o contacta al soporte.",
+      "error_in": "Ocurrió un error en {{provider}}.",
+      "attempt": "Intento {{current}} de {{total}}.",
+      "reconnecting_short": "Reconectando...",
+      "attempts": "{{current}}/{{max}} intentos",
+      "retry": "Intentar de nuevo",
+      "reload": "Recargar la página",
+      "support": "Si el problema persiste, contacta al soporte técnico.",
+      "dev_details": "Detalles del error (desarrollo)"
+    },
     "unexpected": {
       "title": "Error inesperado",
       "desc": "Ocurrió un error al procesar tu solicitud.",
@@ -464,6 +489,36 @@
       "step_track": "Sigue el estado de tu pedido abajo",
       "my_orders": "Ver mis pedidos",
       "new_order": "Hacer un nuevo pedido"
+    }
+  },
+  "forms": {
+    "errors": {
+      "summary_one": "Hay un error en el formulario",
+      "summary_other": "Hay {{count}} errores en el formulario",
+      "fix_fields": "Corrige los campos destacados abajo para continuar.",
+      "retry": "Intentar de nuevo",
+      "reset": "Limpiar el formulario",
+      "go_to_field": "Ir al campo {{field}}"
+    },
+    "fields": {
+      "name": "Nombre",
+      "email": "Correo electrónico",
+      "phone": "Teléfono",
+      "cpf": "CPF",
+      "address": "Dirección",
+      "cep": "Código postal",
+      "city": "Ciudad",
+      "state": "Provincia",
+      "number": "Número",
+      "complement": "Complemento",
+      "neighborhood": "Barrio",
+      "paymentMethod": "Método de pago",
+      "cardNumber": "Número de la tarjeta",
+      "cardName": "Nombre en la tarjeta",
+      "cardExpiry": "Vencimiento",
+      "cardCvv": "CVV",
+      "password": "Contraseña",
+      "confirmPassword": "Confirmar contraseña"
     }
   }
 }

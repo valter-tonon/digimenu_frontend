@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { FieldError } from '@/hooks/useFormValidation';
+import { useTranslation } from 'react-i18next';
 
 export interface FormErrorDisplayProps {
   errors: Record<string, FieldError | null>;
@@ -26,6 +27,8 @@ const FormErrorDisplay: React.FC<FormErrorDisplayProps> = ({
   showSummary = true,
   maxErrors = 5
 }) => {
+  const { t } = useTranslation();
+
   // Get all errors that should be displayed
   const displayErrors = Object.entries(errors)
     .filter(([field, error]) => {
@@ -56,13 +59,10 @@ const FormErrorDisplay: React.FC<FormErrorDisplayProps> = ({
             </div>
             <div className="ml-3">
               <h3 className="text-sm font-medium text-red-800">
-                {displayErrors.length === 1 
-                  ? 'Há um erro no formulário'
-                  : `Há ${displayErrors.length} erros no formulário`
-                }
+                {t('forms.errors.summary', { count: displayErrors.length })}
               </h3>
               <p className="mt-1 text-xs text-red-700">
-                Corrija os campos destacados abaixo para continuar.
+                {t('forms.errors.fix_fields')}
               </p>
             </div>
           </div>
@@ -95,7 +95,7 @@ const FormErrorDisplay: React.FC<FormErrorDisplayProps> = ({
               <svg className="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
               </svg>
-              Tentar Novamente
+              {t('forms.errors.retry')}
             </button>
           )}
           
@@ -108,7 +108,7 @@ const FormErrorDisplay: React.FC<FormErrorDisplayProps> = ({
               <svg className="h-4 w-4 mr-1.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
               </svg>
-              Limpar Formulário
+              {t('forms.errors.reset')}
             </button>
           )}
         </div>
@@ -124,30 +124,19 @@ interface FieldErrorItemProps {
 }
 
 const FieldErrorItem: React.FC<FieldErrorItemProps> = ({ field, error, onFocus }) => {
-  const getFieldLabel = (fieldName: string): string => {
-    // Convert camelCase to readable labels
-    const labels: Record<string, string> = {
-      name: 'Nome',
-      email: 'Email',
-      phone: 'Telefone',
-      cpf: 'CPF',
-      address: 'Endereço',
-      cep: 'CEP',
-      city: 'Cidade',
-      state: 'Estado',
-      number: 'Número',
-      complement: 'Complemento',
-      neighborhood: 'Bairro',
-      paymentMethod: 'Método de Pagamento',
-      cardNumber: 'Número do Cartão',
-      cardName: 'Nome no Cartão',
-      cardExpiry: 'Validade',
-      cardCvv: 'CVV',
-      password: 'Senha',
-      confirmPassword: 'Confirmar Senha'
-    };
+  const { t } = useTranslation();
 
-    return labels[fieldName] || fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
+  const getFieldLabel = (fieldName: string): string => {
+    // Rótulos conhecidos vêm do bundle; os demais caem no nome do campo capitalizado.
+    const KNOWN_FIELDS = [
+      'name', 'email', 'phone', 'cpf', 'address', 'cep', 'city', 'state',
+      'number', 'complement', 'neighborhood', 'paymentMethod', 'cardNumber',
+      'cardName', 'cardExpiry', 'cardCvv', 'password', 'confirmPassword'
+    ];
+
+    return KNOWN_FIELDS.includes(fieldName)
+      ? t(`forms.fields.${fieldName}`)
+      : fieldName.charAt(0).toUpperCase() + fieldName.slice(1);
   };
 
   const getErrorIcon = (errorType: string) => {
@@ -213,7 +202,7 @@ const FieldErrorItem: React.FC<FieldErrorItemProps> = ({ field, error, onFocus }
           type="button"
           onClick={onFocus}
           className="text-red-400 hover:text-red-600 focus:outline-none focus:text-red-600 transition-colors"
-          aria-label={`Ir para o campo ${getFieldLabel(field)}`}
+          aria-label={t('forms.errors.go_to_field', { field: getFieldLabel(field) })}
         >
           <svg className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />

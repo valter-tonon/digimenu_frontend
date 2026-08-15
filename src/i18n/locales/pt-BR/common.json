@@ -294,6 +294,31 @@
     "go_home": "Ir para página inicial",
     "back": "Voltar",
     "or": "ou",
+    "global": {
+      "title": "Oops! Algo deu errado",
+      "desc": "Ocorreu um erro inesperado na aplicação. Nossa equipe foi notificada automaticamente.",
+      "error_id": "ID do erro:",
+      "reload": "Recarregar Página",
+      "go_home": "Ir para Início",
+      "report": "Reportar Problema",
+      "support_text": "Se o problema persistir, entre em contato com nosso suporte em",
+      "dev_details": "Detalhes do erro (desenvolvimento)"
+    },
+    "provider": {
+      "retrying_title": "Tentando novamente...",
+      "title": "Algo deu errado",
+      "reconnecting": "Tentando reconectar o {{provider}}...",
+      "max_retries": "Não foi possível recuperar o {{provider}} após {{max}} tentativas.",
+      "try_reload": "Tente recarregar a página ou entre em contato com o suporte.",
+      "error_in": "Ocorreu um erro no {{provider}}.",
+      "attempt": "Tentativa {{current}} de {{total}}.",
+      "reconnecting_short": "Reconectando...",
+      "attempts": "{{current}}/{{max}} tentativas",
+      "retry": "Tentar Novamente",
+      "reload": "Recarregar Página",
+      "support": "Se o problema persistir, entre em contato com o suporte técnico.",
+      "dev_details": "Detalhes do erro (desenvolvimento)"
+    },
     "unexpected": {
       "title": "Erro inesperado",
       "desc": "Ocorreu um erro ao processar sua solicitação.",
@@ -464,6 +489,36 @@
       "step_track": "Acompanhe o status do seu pedido abaixo",
       "my_orders": "Ver Meus Pedidos",
       "new_order": "Fazer Novo Pedido"
+    }
+  },
+  "forms": {
+    "errors": {
+      "summary_one": "Há um erro no formulário",
+      "summary_other": "Há {{count}} erros no formulário",
+      "fix_fields": "Corrija os campos destacados abaixo para continuar.",
+      "retry": "Tentar Novamente",
+      "reset": "Limpar Formulário",
+      "go_to_field": "Ir para o campo {{field}}"
+    },
+    "fields": {
+      "name": "Nome",
+      "email": "Email",
+      "phone": "Telefone",
+      "cpf": "CPF",
+      "address": "Endereço",
+      "cep": "CEP",
+      "city": "Cidade",
+      "state": "Estado",
+      "number": "Número",
+      "complement": "Complemento",
+      "neighborhood": "Bairro",
+      "paymentMethod": "Método de Pagamento",
+      "cardNumber": "Número do Cartão",
+      "cardName": "Nome no Cartão",
+      "cardExpiry": "Validade",
+      "cardCvv": "CVV",
+      "password": "Senha",
+      "confirmPassword": "Confirmar Senha"
     }
   }
 }

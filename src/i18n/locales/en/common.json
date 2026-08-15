@@ -294,6 +294,31 @@
     "go_home": "Go to the home page",
     "back": "Back",
     "or": "or",
+    "global": {
+      "title": "Oops! Something went wrong",
+      "desc": "An unexpected error occurred in the app. Our team has been notified automatically.",
+      "error_id": "Error ID:",
+      "reload": "Reload the page",
+      "go_home": "Go to home",
+      "report": "Report the problem",
+      "support_text": "If the problem persists, contact our support at",
+      "dev_details": "Error details (development)"
+    },
+    "provider": {
+      "retrying_title": "Trying again...",
+      "title": "Something went wrong",
+      "reconnecting": "Trying to reconnect {{provider}}...",
+      "max_retries": "Could not recover {{provider}} after {{max}} attempts.",
+      "try_reload": "Try reloading the page or contact support.",
+      "error_in": "An error occurred in {{provider}}.",
+      "attempt": "Attempt {{current}} of {{total}}.",
+      "reconnecting_short": "Reconnecting...",
+      "attempts": "{{current}}/{{max}} attempts",
+      "retry": "Try again",
+      "reload": "Reload the page",
+      "support": "If the problem persists, contact technical support.",
+      "dev_details": "Error details (development)"
+    },
     "unexpected": {
       "title": "Unexpected error",
       "desc": "Something went wrong while processing your request.",
@@ -464,6 +489,36 @@
       "step_track": "Track your order status below",
       "my_orders": "View my orders",
       "new_order": "Place a new order"
+    }
+  },
+  "forms": {
+    "errors": {
+      "summary_one": "There is one error in the form",
+      "summary_other": "There are {{count}} errors in the form",
+      "fix_fields": "Fix the highlighted fields below to continue.",
+      "retry": "Try again",
+      "reset": "Clear the form",
+      "go_to_field": "Go to the {{field}} field"
+    },
+    "fields": {
+      "name": "Name",
+      "email": "Email",
+      "phone": "Phone",
+      "cpf": "Tax ID",
+      "address": "Address",
+      "cep": "Postal code",
+      "city": "City",
+      "state": "State",
+      "number": "Number",
+      "complement": "Apt/Unit",
+      "neighborhood": "Neighborhood",
+      "paymentMethod": "Payment method",
+      "cardNumber": "Card number",
+      "cardName": "Name on card",
+      "cardExpiry": "Expiry",
+      "cardCvv": "CVV",
+      "password": "Password",
+      "confirmPassword": "Confirm password"
     }
   }
 }

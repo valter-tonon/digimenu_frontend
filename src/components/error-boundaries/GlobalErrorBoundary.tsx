@@ -2,6 +2,9 @@
 
 import React, { Component, ReactNode, ErrorInfo } from 'react';
 import { ErrorReportingService } from '@/services/errorReporting';
+// Este boundary envolve o AppProviders no layout, ou seja, fica FORA do
+// I18nProvider — por isso usa a instância do i18n direto, sem o hook.
+import i18n from '@/i18n/config';
 
 interface GlobalErrorBoundaryState {
   hasError: boolean;
@@ -261,16 +264,16 @@ Please describe what you were doing when this error occurred:
             
             {/* Error Title */}
             <h1 className="text-2xl font-bold text-gray-900 mb-4">
-              Oops! Algo deu errado
+              {i18n.t('errors.global.title')}
             </h1>
             
             {/* Error Description */}
             <div className="text-gray-600 mb-6 space-y-2">
               <p>
-                Ocorreu um erro inesperado na aplicação. Nossa equipe foi notificada automaticamente.
+                {i18n.t('errors.global.desc')}
               </p>
               <p className="text-sm">
-                ID do erro: <code className="bg-gray-100 px-2 py-1 rounded text-xs">{errorId}</code>
+                {i18n.t('errors.global.error_id')} <code className="bg-gray-100 px-2 py-1 rounded text-xs">{errorId}</code>
               </p>
             </div>
 
@@ -280,28 +283,28 @@ Please describe what you were doing when this error occurred:
                 onClick={this.handleReload}
                 className="w-full bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors font-medium"
               >
-                Recarregar Página
+                {i18n.t('errors.global.reload')}
               </button>
               
               <button
                 onClick={this.handleGoHome}
                 className="w-full bg-gray-600 text-white px-6 py-3 rounded-lg hover:bg-gray-700 transition-colors font-medium"
               >
-                Ir para Início
+                {i18n.t('errors.global.go_home')}
               </button>
               
               <button
                 onClick={this.handleReportIssue}
                 className="w-full bg-amber-600 text-white px-6 py-3 rounded-lg hover:bg-amber-700 transition-colors font-medium"
               >
-                Reportar Problema
+                {i18n.t('errors.global.report')}
               </button>
             </div>
 
             {/* Help Text */}
             <div className="mt-6 text-sm text-gray-500">
               <p>
-                Se o problema persistir, entre em contato com nosso suporte em{' '}
+                {i18n.t('errors.global.support_text')}{' '}
                 <a 
                   href="mailto:support@digimenu.com" 
                   className="text-blue-600 hover:underline"
@@ -315,7 +318,7 @@ Please describe what you were doing when this error occurred:
             {process.env.NODE_ENV === 'development' && error && (
               <details className="mt-6 text-left">
                 <summary className="cursor-pointer text-sm text-gray-500 hover:text-gray-700 mb-2">
-                  Detalhes do erro (desenvolvimento)
+                  {i18n.t('errors.global.dev_details')}
                 </summary>
                 <div className="text-xs bg-gray-100 p-4 rounded overflow-auto max-h-40">
                   <div className="mb-2">

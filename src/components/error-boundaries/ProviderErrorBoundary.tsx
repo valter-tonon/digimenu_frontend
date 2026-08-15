@@ -2,6 +2,9 @@
 
 import React, { Component, ReactNode, ErrorInfo } from 'react';
 import { ErrorReportingService } from '@/services/errorReporting';
+// Class component usado por providers que podem estar montados fora do
+// I18nProvider — usa a instância do i18n direto, sem o hook.
+import i18n from '@/i18n/config';
 
 interface ProviderErrorBoundaryState {
   hasError: boolean;
@@ -200,27 +203,31 @@ export class ProviderErrorBoundary extends Component<
             
             {/* Error Title */}
             <h2 className="text-lg font-semibold text-gray-900 mb-2">
-              {isRetrying ? 'Tentando novamente...' : 'Algo deu errado'}
+              {isRetrying ? i18n.t('errors.provider.retrying_title') : i18n.t('errors.provider.title')}
             </h2>
             
             {/* Error Description */}
             <div className="text-sm text-gray-600 mb-4">
               {isRetrying ? (
-                <p>Tentando reconectar o {providerName}...</p>
+                <p>{i18n.t('errors.provider.reconnecting', { provider: providerName })}</p>
               ) : isMaxRetriesReached ? (
                 <div>
                   <p className="mb-2">
-                    Não foi possível recuperar o {providerName} após {maxRetries} tentativas.
+                    {i18n.t('errors.provider.max_retries', { provider: providerName, max: maxRetries })}
                   </p>
-                  <p>Tente recarregar a página ou entre em contato com o suporte.</p>
+                  <p>{i18n.t('errors.provider.try_reload')}</p>
                 </div>
               ) : (
                 <div>
                   <p className="mb-2">
-                    Ocorreu um erro no {providerName}.
+                    {i18n.t('errors.provider.error_in', { provider: providerName })}
                   </p>
                   <p>
-                    {canRetry && `Tentativa ${retryCount + 1} de ${maxRetries + 1}.`}
+                    {canRetry &&
+                      i18n.t('errors.provider.attempt', {
+                        current: retryCount + 1,
+                        total: maxRetries + 1,
+                      })}
                   </p>
                 </div>
               )}
@@ -236,7 +243,9 @@ export class ProviderErrorBoundary extends Component<
                   ></div>
                 </div>
                 <p className="text-xs text-gray-500 mt-1">
-                  {isRetrying ? 'Reconectando...' : `${retryCount}/${maxRetries} tentativas`}
+                  {isRetrying
+                    ? i18n.t('errors.provider.reconnecting_short')
+                    : i18n.t('errors.provider.attempts', { current: retryCount, max: maxRetries })}
                 </p>
               </div>
             )}
@@ -249,7 +258,7 @@ export class ProviderErrorBoundary extends Component<
                   className="flex-1 bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                   disabled={isRetrying}
                 >
-                  Tentar Novamente
+                  {i18n.t('errors.provider.retry')}
                 </button>
               )}
               
@@ -258,7 +267,7 @@ export class ProviderErrorBoundary extends Component<
                 className="flex-1 bg-gray-600 text-white px-4 py-2 rounded-md hover:bg-gray-700 transition-colors"
                 disabled={isRetrying}
               >
-                Recarregar Página
+                {i18n.t('errors.provider.reload')}
               </button>
             </div>
 
@@ -266,7 +275,7 @@ export class ProviderErrorBoundary extends Component<
             {isMaxRetriesReached && (
               <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-md">
                 <p className="text-xs text-yellow-800">
-                  Se o problema persistir, entre em contato com o suporte técnico.
+                  {i18n.t('errors.provider.support')}
                 </p>
               </div>
             )}
@@ -275,7 +284,7 @@ export class ProviderErrorBoundary extends Component<
             {process.env.NODE_ENV === 'development' && error && (
               <details className="mt-4 text-left">
                 <summary className="cursor-pointer text-sm text-gray-500 hover:text-gray-700">
-                  Detalhes do erro (desenvolvimento)
+                  {i18n.t('errors.provider.dev_details')}
                 </summary>
                 <div className="mt-2 text-xs bg-gray-100 p-3 rounded overflow-auto">
                   <div className="mb-2">
