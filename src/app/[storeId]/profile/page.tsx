@@ -10,6 +10,7 @@ import { AddressManager } from '@/components/profile/AddressManager';
 // import { NotificationSettings } from '@/components/profile/NotificationSettings';
 import { StoreHeader } from '@/components/menu/StoreHeader';
 import { useContainer } from '@/infrastructure/di';
+import { useTranslation } from 'react-i18next';
 import { Breadcrumb } from '@/components/ui/Breadcrumb';
 
 // Componente de carregamento para o Suspense
@@ -34,6 +35,7 @@ export default function ProfilePageWrapper() {
 }
 
 function ProfilePage() {
+  const { t } = useTranslation();
   const params = useParams();
   const searchParams = useSearchParams();
   const storeId = (params?.storeId as string) || '';
@@ -130,11 +132,11 @@ function ProfilePage() {
             <Breadcrumb
               items={[
                 {
-                  label: 'Cardápio',
+                  label: t('profile.breadcrumb_menu'),
                   href: tableId ? `/${storeId}/${tableId}` : `/${storeId}`
                 },
                 {
-                  label: 'Meu Perfil',
+                  label: t('profile.title'),
                   current: true
                 }
               ]}
@@ -143,16 +145,16 @@ function ProfilePage() {
 
           {/* Título da página */}
           <div className="mb-8">
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Meu Perfil</h1>
-            <p className="text-gray-600">Gerencie suas informações pessoais e endereços</p>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('profile.title')}</h1>
+            <p className="text-gray-600">{t('profile.subtitle')}</p>
           </div>
 
           {/* Navegação por abas */}
           <div className="mb-8">
             <nav className="flex space-x-8 border-b border-gray-200">
               {[
-                { id: 'profile', label: 'Perfil', icon: '👤' },
-                { id: 'addresses', label: 'Endereços', icon: '📍' },
+                { id: 'profile', label: t('profile.tab_profile'), icon: '👤' },
+                { id: 'addresses', label: t('profile.tab_addresses'), icon: '📍' },
                 // { id: 'preferences', label: 'Preferências', icon: '⚙️' },
                 // { id: 'notifications', label: 'Notificações', icon: '🔔' }
               ].map((tab) => (

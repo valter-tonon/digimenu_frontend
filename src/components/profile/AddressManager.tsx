@@ -3,6 +3,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { MapPin, Plus, Edit3, Trash2, Home, Building, Star, Loader2, AlertCircle, CheckCircle, Search } from 'lucide-react';
 import { whatsappAuthService } from '@/services/whatsappAuth';
+import { useTranslation } from 'react-i18next';
 import {
   getCustomerAddresses,
   addCustomerAddress,
@@ -35,6 +36,7 @@ const EMPTY_FORM: AddressFormData = {
 };
 
 export function AddressManager({ customerId: propCustomerId }: AddressManagerProps) {
+  const { t } = useTranslation();
   const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingAddress, setEditingAddress] = useState<CustomerAddress | null>(null);
@@ -76,7 +78,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
       const customerId = await resolveCustomerId();
 
       if (!customerId) {
-        setError('Você precisa estar autenticado para gerenciar endereços.');
+        setError(t('profile.addresses.errors.not_authenticated'));
         setIsLoading(false);
         return;
       }
@@ -88,11 +90,11 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
       if (result.success && result.data) {
         setAddresses(result.data);
       } else {
-        setError(result.message || 'Erro ao carregar endereços.');
+        setError(result.message || t('profile.addresses.errors.load_failed'));
       }
     } catch (err) {
       console.error('Erro ao carregar endereços:', err);
-      setError('Erro ao carregar endereços. Tente novamente.');
+      setError(t('profile.addresses.errors.load_failed_retry'));
     } finally {
       setIsLoading(false);
     }
@@ -140,7 +142,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
   };
 
   const handleDelete = async (addressId: number) => {
-    if (!confirm('Tem certeza que deseja excluir este endereço?')) return;
+    if (!confirm(t('profile.addresses.confirm_delete'))) return;
     if (!resolvedCustomerId) return;
 
     setError(null);
@@ -150,13 +152,13 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
 
       if (result.success) {
         setAddresses(prev => prev.filter(addr => addr.id !== addressId));
-        setSuccessMessage('Endereço excluído com sucesso!');
+        setSuccessMessage(t('profile.addresses.deleted'));
       } else {
-        setError(result.message || 'Erro ao excluir endereço.');
+        setError(result.message || t('profile.addresses.errors.delete_failed'));
       }
     } catch (err) {
       console.error('Erro ao excluir endereço:', err);
-      setError('Erro ao excluir endereço. Tente novamente.');
+      setError(t('profile.addresses.errors.delete_failed_retry'));
     }
   };
 
@@ -165,7 +167,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
 
     // Validação básica
     if (!formData.label.trim()) {
-      setError('Informe um nome para o endereço (ex: Casa, Trabalho).');
+      setError(t('profile.addresses.errors.label_required'));
       return;
     }
     if (!formData.street.trim()) {
@@ -173,7 +175,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
       return;
     }
     if (!formData.number.trim()) {
-      setError('Informe o número.');
+      setError(t('profile.addresses.errors.number_required'));
       return;
     }
     if (!formData.neighborhood.trim()) {
@@ -213,9 +215,9 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
           );
           setShowForm(false);
           setEditingAddress(null);
-          setSuccessMessage('Endereço atualizado com sucesso!');
+          setSuccessMessage(t('profile.addresses.updated'));
         } else {
-          setError(result.message || 'Erro ao atualizar endereço.');
+          setError(result.message || t('profile.addresses.errors.update_failed'));
         }
       } else {
         // Adicionando novo endereço
@@ -232,14 +234,14 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
             setAddresses(prev => [...prev, result.data!]);
           }
           setShowForm(false);
-          setSuccessMessage('Endereço adicionado com sucesso!');
+          setSuccessMessage(t('profile.addresses.added'));
         } else {
-          setError(result.message || 'Erro ao adicionar endereço.');
+          setError(result.message || t('profile.addresses.errors.add_failed'));
         }
       }
     } catch (err) {
       console.error('Erro ao salvar endereço:', err);
-      setError('Erro ao salvar endereço. Tente novamente.');
+      setError(t('profile.addresses.errors.save_failed_retry'));
     } finally {
       setIsSaving(false);
     }
@@ -266,13 +268,13 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
             is_default: addr.id === addressId,
           }))
         );
-        setSuccessMessage('Endereço padrão atualizado!');
+        setSuccessMessage(t('profile.addresses.default_updated'));
       } else {
-        setError(result.message || 'Erro ao definir endereço padrão.');
+        setError(result.message || t('profile.addresses.errors.set_default_failed'));
       }
     } catch (err) {
       console.error('Erro ao definir endereço padrão:', err);
-      setError('Erro ao definir endereço padrão. Tente novamente.');
+      setError(t('profile.addresses.errors.set_default_failed_retry'));
     }
   };
 
@@ -280,7 +282,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
   const handleCepSearch = async () => {
     const cep = formData.zip_code.replace(/\D/g, '');
     if (cep.length !== 8) {
-      setError('CEP deve ter 8 dígitos.');
+      setError(t('profile.addresses.errors.cep_digits'));
       return;
     }
 
@@ -300,7 +302,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
           zip_code: result.data!.zip_code || prev.zip_code,
         }));
       } else {
-        setError(result.message || 'CEP não encontrado.');
+        setError(result.message || t('profile.addresses.errors.cep_not_found'));
       }
     } catch (err) {
       setError('Erro ao consultar CEP.');
@@ -322,7 +324,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
       <div className="p-6 flex items-center justify-center min-h-[300px]">
         <div className="text-center">
           <Loader2 className="w-8 h-8 text-amber-500 animate-spin mx-auto mb-3" />
-          <p className="text-gray-500">Carregando endereços...</p>
+          <p className="text-gray-500">{t('profile.addresses.loading')}</p>
         </div>
       </div>
     );
@@ -334,13 +336,13 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
       <div className="p-6 flex items-center justify-center min-h-[300px]">
         <div className="text-center">
           <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-3" />
-          <p className="text-gray-700 font-medium mb-2">Erro ao carregar endereços</p>
+          <p className="text-gray-700 font-medium mb-2">{t('profile.addresses.load_error_title')}</p>
           <p className="text-gray-500 text-sm mb-4">{error}</p>
           <button
             onClick={loadAddresses}
             className="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors"
           >
-            Tentar Novamente
+            {t('profile.addresses.retry')}
           </button>
         </div>
       </div>
@@ -366,14 +368,14 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
 
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-semibold text-gray-900">Gerenciar Endereços</h2>
+        <h2 className="text-xl font-semibold text-gray-900">{t('profile.addresses.title')}</h2>
         {!showForm && (
         <button
           onClick={handleAddNew}
           className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors"
         >
           <Plus className="w-4 h-4" />
-          Adicionar Endereço
+          {t('profile.addresses.add')}
         </button>
         )}
       </div>
@@ -394,11 +396,11 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-2">
                     {getTypeIcon(address.label)}
-                    <span className="font-medium text-gray-900">{address.label || 'Endereço'}</span>
+                    <span className="font-medium text-gray-900">{address.label || t('profile.addresses.fallback_label')}</span>
                     {address.is_default && (
                       <span className="px-2 py-1 bg-amber-100 text-amber-800 text-xs rounded-full flex items-center gap-1">
                         <Star className="w-3 h-3" />
-                        Padrão
+                        {t('profile.addresses.default_badge')}
                       </span>
                     )}
                   </div>
@@ -420,7 +422,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
                   )}
                   {address.delivery_instructions && (
                     <p className="text-gray-500 text-xs mt-1">
-                      Instruções: {address.delivery_instructions}
+                      {t('profile.addresses.instructions_prefix')} {address.delivery_instructions}
                     </p>
                   )}
                 </div>
@@ -430,7 +432,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
                     <button
                       onClick={() => handleSetDefault(address.id)}
                       className="p-2 text-amber-600 hover:bg-amber-100 rounded-lg transition-colors"
-                      title="Definir como padrão"
+                      title={t('profile.addresses.set_default_title')}
                     >
                       <Star className="w-4 h-4" />
                     </button>
@@ -457,14 +459,14 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
           {addresses.length === 0 && (
             <div className="text-center py-8">
               <MapPin className="w-12 h-12 text-gray-400 mx-auto mb-4" />
-              <h3 className="text-lg font-medium text-gray-900 mb-2">Nenhum endereço cadastrado</h3>
-              <p className="text-gray-600 mb-4">Adicione seu primeiro endereço para facilitar os pedidos</p>
+              <h3 className="text-lg font-medium text-gray-900 mb-2">{t('profile.addresses.empty_title')}</h3>
+              <p className="text-gray-600 mb-4">{t('profile.addresses.empty_desc')}</p>
               <button
                 onClick={handleAddNew}
                 className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors mx-auto"
               >
                 <Plus className="w-4 h-4" />
-                Adicionar Endereço
+                {t('profile.addresses.add')}
               </button>
             </div>
           )}
@@ -475,20 +477,20 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
       {showForm && (
         <div className="bg-gray-50 p-6 rounded-lg">
           <h3 className="text-lg font-medium text-gray-900 mb-4">
-            {editingAddress ? 'Editar Endereço' : 'Adicionar Novo Endereço'}
+            {editingAddress ? t('profile.addresses.form_edit_title') : t('profile.addresses.form_add_title')}
           </h3>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Nome/Label do endereço */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Nome do Endereço *
+                {t('profile.addresses.label')}
               </label>
               <input
                 type="text"
                 value={formData.label}
                 onChange={(e) => setFormData(prev => ({ ...prev, label: e.target.value }))}
-                placeholder="Ex: Casa, Trabalho, Academia"
+                placeholder={t('profile.addresses.label_placeholder')}
                 className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
             </div>
@@ -496,7 +498,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
             {/* CEP com busca */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                CEP *
+                {t('profile.addresses.cep')}
               </label>
               <div className="flex gap-2">
                 <input
@@ -507,7 +509,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
                     const formatted = value.replace(/(\d{5})(\d{1,3})/, '$1-$2');
                     setFormData(prev => ({ ...prev, zip_code: formatted }));
                   }}
-                  placeholder="00000-000"
+                  placeholder={t('profile.addresses.cep_placeholder')}
                   className="flex-1 bg-white border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
                 <button
@@ -515,7 +517,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
                   onClick={handleCepSearch}
                   disabled={isSearchingCep}
                   className="px-3 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors disabled:opacity-50 flex items-center gap-1"
-                  title="Buscar CEP"
+                  title={t('profile.addresses.cep_search_title')}
                 >
                   {isSearchingCep ? (
                     <Loader2 className="w-4 h-4 animate-spin" />
@@ -529,13 +531,13 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
             {/* Rua */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Rua *
+                {t('profile.addresses.street')}
               </label>
               <input
                 type="text"
                 value={formData.street}
                 onChange={(e) => setFormData(prev => ({ ...prev, street: e.target.value }))}
-                placeholder="Nome da rua"
+                placeholder={t('profile.addresses.street_placeholder')}
                 className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
             </div>
@@ -543,13 +545,13 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
             {/* Número */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Número *
+                {t('profile.addresses.number')}
               </label>
               <input
                 type="text"
                 value={formData.number}
                 onChange={(e) => setFormData(prev => ({ ...prev, number: e.target.value }))}
-                placeholder="123"
+                placeholder={t('profile.addresses.number_placeholder')}
                 className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
             </div>
@@ -557,13 +559,13 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
             {/* Complemento */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Complemento
+                {t('profile.addresses.complement')}
               </label>
               <input
                 type="text"
                 value={formData.complement}
                 onChange={(e) => setFormData(prev => ({ ...prev, complement: e.target.value }))}
-                placeholder="Apto, Bloco, etc."
+                placeholder={t('profile.addresses.complement_placeholder')}
                 className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
             </div>
@@ -571,13 +573,13 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
             {/* Bairro */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Bairro *
+                {t('profile.addresses.neighborhood')}
               </label>
               <input
                 type="text"
                 value={formData.neighborhood}
                 onChange={(e) => setFormData(prev => ({ ...prev, neighborhood: e.target.value }))}
-                placeholder="Nome do bairro"
+                placeholder={t('profile.addresses.neighborhood_placeholder')}
                 className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
             </div>
@@ -585,13 +587,13 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
             {/* Cidade */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Cidade *
+                {t('profile.addresses.city')}
               </label>
               <input
                 type="text"
                 value={formData.city}
                 onChange={(e) => setFormData(prev => ({ ...prev, city: e.target.value }))}
-                placeholder="Nome da cidade"
+                placeholder={t('profile.addresses.city_placeholder')}
                 className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
             </div>
@@ -599,7 +601,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
             {/* Estado */}
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Estado *
+                {t('profile.addresses.state')}
               </label>
               <select
                 value={formData.state}
@@ -618,13 +620,13 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
             {/* Referência */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Ponto de Referência
+                {t('profile.addresses.reference')}
               </label>
               <input
                 type="text"
                 value={formData.reference}
                 onChange={(e) => setFormData(prev => ({ ...prev, reference: e.target.value }))}
-                placeholder="Ex: Próximo ao supermercado, em frente à padaria"
+                placeholder={t('profile.addresses.reference_placeholder')}
                 className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
             </div>
@@ -632,12 +634,12 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
             {/* Instruções de entrega */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-2">
-                Instruções de Entrega
+                {t('profile.addresses.instructions')}
               </label>
               <textarea
                 value={formData.delivery_instructions}
                 onChange={(e) => setFormData(prev => ({ ...prev, delivery_instructions: e.target.value }))}
-                placeholder="Ex: Deixar com o porteiro, tocar interfone 45"
+                placeholder={t('profile.addresses.instructions_placeholder')}
                 rows={2}
                 className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500 resize-none"
               />
@@ -652,7 +654,7 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
                   onChange={(e) => setFormData(prev => ({ ...prev, is_default: e.target.checked }))}
                   className="mr-2 rounded border-gray-300 text-amber-500 focus:ring-amber-500"
                 />
-                <span className="text-sm text-gray-700">Definir como endereço padrão</span>
+                <span className="text-sm text-gray-700">{t('profile.addresses.set_default')}</span>
               </label>
             </div>
           </div>
@@ -666,17 +668,17 @@ export function AddressManager({ customerId: propCustomerId }: AddressManagerPro
               {isSaving ? (
                 <>
                   <Loader2 className="w-4 h-4 animate-spin" />
-                  Salvando...
+                  {t('profile.addresses.saving')}
                 </>
               ) : (
-                'Salvar Endereço'
+                t('profile.addresses.save')
               )}
             </button>
             <button
               onClick={handleCancel}
               className="flex-1 bg-gray-500 text-white py-2 px-4 rounded-lg hover:bg-gray-600 transition-colors"
             >
-              Cancelar
+              {t('profile.addresses.cancel')}
             </button>
           </div>
         </div>

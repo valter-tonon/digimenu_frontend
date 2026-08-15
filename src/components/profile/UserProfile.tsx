@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { User, Mail, Phone, Edit3, Save, X, Loader2, AlertCircle, CheckCircle } from 'lucide-react';
 import { whatsappAuthService } from '@/services/whatsappAuth';
+import { useTranslation } from 'react-i18next';
+import { orderPaymentLabel } from '@/i18n/orderLabels';
 import {
   findCustomerByPhone,
   getCustomerProfile,
@@ -33,6 +35,7 @@ interface FormData {
 }
 
 export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
+  const { t } = useTranslation();
   const [isEditing, setIsEditing] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
@@ -57,7 +60,7 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
       const jwt = whatsappAuthService.getCurrentJWT();
 
       if (!storedAuth?.user && !propCustomerId) {
-        setError('Você precisa estar autenticado para ver seu perfil.');
+        setError(t('profile.errors.not_authenticated'));
         setIsLoading(false);
         return;
       }
@@ -122,11 +125,11 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
           mobile_phone: '',
         });
       } else {
-        setError('Não foi possível carregar seus dados.');
+        setError(t('profile.errors.load_failed'));
       }
     } catch (err) {
       console.error('Erro ao carregar dados do cliente:', err);
-      setError('Erro ao carregar dados do perfil. Tente novamente.');
+      setError(t('profile.errors.load_failed_retry'));
     } finally {
       setIsLoading(false);
     }
@@ -147,7 +150,7 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
       const jwt = whatsappAuthService.getCurrentJWT();
 
       if (!jwt) {
-        setError('Sessão expirada. Por favor, faça login novamente.');
+        setError(t('profile.errors.session_expired'));
         setIsSaving(false);
         return;
       }
@@ -191,19 +194,19 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
         }
 
         setIsEditing(false);
-        setSuccessMessage('Perfil atualizado com sucesso!');
+        setSuccessMessage(t('profile.updated'));
         setTimeout(() => setSuccessMessage(null), 3000);
       } else {
         if (result.errors) {
           const firstError = Object.values(result.errors)[0];
           setError(Array.isArray(firstError) ? firstError[0] : String(firstError));
         } else {
-          setError(result.message || 'Erro ao salvar perfil.');
+          setError(result.message || t('profile.errors.save_failed'));
         }
       }
     } catch (err) {
       console.error('Erro ao salvar perfil:', err);
-      setError('Erro ao salvar perfil. Tente novamente.');
+      setError(t('profile.errors.save_failed_retry'));
     } finally {
       setIsSaving(false);
     }
@@ -232,7 +235,7 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
       <div className="p-6 flex items-center justify-center min-h-[300px]">
         <div className="text-center">
           <Loader2 className="w-8 h-8 text-amber-500 animate-spin mx-auto mb-3" />
-          <p className="text-gray-500">Carregando perfil...</p>
+          <p className="text-gray-500">{t('profile.loading')}</p>
         </div>
       </div>
     );
@@ -244,13 +247,13 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
       <div className="p-6 flex items-center justify-center min-h-[300px]">
         <div className="text-center">
           <AlertCircle className="w-12 h-12 text-red-400 mx-auto mb-3" />
-          <p className="text-gray-700 font-medium mb-2">Erro ao carregar perfil</p>
+          <p className="text-gray-700 font-medium mb-2">{t('profile.load_error_title')}</p>
           <p className="text-gray-500 text-sm mb-4">{error}</p>
           <button
             onClick={loadCustomerData}
             className="px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors"
           >
-            Tentar Novamente
+            {t('profile.retry')}
           </button>
         </div>
       </div>
@@ -276,14 +279,14 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
 
       {/* Header */}
       <div className="flex justify-between items-center mb-6">
-        <h2 className="text-xl font-semibold text-gray-900">Informações Pessoais</h2>
+        <h2 className="text-xl font-semibold text-gray-900">{t('profile.personal_info')}</h2>
         {!isEditing ? (
           <button
             onClick={() => setIsEditing(true)}
             className="flex items-center gap-2 px-4 py-2 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors"
           >
             <Edit3 className="w-4 h-4" />
-            Editar
+            {t('profile.edit')}
           </button>
         ) : (
           <div className="flex gap-2">
@@ -292,7 +295,7 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
               className="flex items-center gap-2 px-4 py-2 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors"
             >
               <X className="w-4 h-4" />
-              Cancelar
+              {t('profile.cancel')}
             </button>
             <button
               onClick={handleSave}
@@ -304,7 +307,7 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
               ) : (
               <Save className="w-4 h-4" />
               )}
-              {isSaving ? 'Salvando...' : 'Salvar'}
+              {isSaving ? t('profile.saving') : t('profile.save')}
             </button>
           </div>
         )}
@@ -319,7 +322,7 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
                 {customer?.image ? (
                   <img
                     src={customer.image}
-                    alt="Avatar do usuário"
+                    alt={t('profile.avatar_alt')}
                     className="w-full h-full object-cover"
                   />
                 ) : (
@@ -331,7 +334,7 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
             </div>
             
             <h3 className="text-lg font-medium text-gray-900 mb-1">
-              {customer?.name || 'Sem nome'}
+              {customer?.name || t('profile.no_name')}
             </h3>
             
             {customer?.created_at && (
@@ -347,13 +350,13 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
           <div className="space-y-6">
             {/* Informações de contato */}
             <div>
-              <h4 className="text-lg font-medium text-gray-900 mb-4">Informações de Contato</h4>
+              <h4 className="text-lg font-medium text-gray-900 mb-4">{t('profile.contact_info')}</h4>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Nome */}
                 <div className="md:col-span-2">
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     <User className="w-4 h-4 inline mr-2" />
-                    Nome
+                    {t('profile.name')}
                   </label>
                   {isEditing ? (
                     <input
@@ -361,7 +364,7 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
                       value={formData.name}
                       onChange={(e) => handleInputChange('name', e.target.value)}
                       className="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                      placeholder="Seu nome completo"
+                      placeholder={t('profile.name_placeholder')}
                     />
                   ) : (
                     <p className="text-gray-900">{customer?.name || '-'}</p>
@@ -372,7 +375,7 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     <Mail className="w-4 h-4 inline mr-2" />
-                    E-mail
+                    {t('profile.email')}
                   </label>
                   {isEditing ? (
                     <input
@@ -380,7 +383,7 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
                       value={formData.email}
                       onChange={(e) => handleInputChange('email', e.target.value)}
                       className="w-full bg-gray-50 border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                      placeholder="seu@email.com"
+                      placeholder={t('profile.email_placeholder')}
                     />
                   ) : (
                     <p className="text-gray-900">{customer?.email || '-'}</p>
@@ -391,7 +394,7 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     <Phone className="w-4 h-4 inline mr-2" />
-                    Telefone
+                    {t('profile.phone')}
                   </label>
                   {isEditing ? (
                     <input
@@ -410,7 +413,7 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
                     <Phone className="w-4 h-4 inline mr-2" />
-                    Celular / Alternativo
+                    {t('profile.mobile')}
                   </label>
                   {isEditing ? (
                     <input
@@ -430,12 +433,12 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
             {/* Preferências alimentares (somente leitura por enquanto) */}
             {customer?.preferences && (
             <div>
-                <h4 className="text-lg font-medium text-gray-900 mb-4">Preferências</h4>
+                <h4 className="text-lg font-medium text-gray-900 mb-4">{t('profile.preferences')}</h4>
                 <div className="space-y-3">
                   {customer.preferences.dietary_restrictions && customer.preferences.dietary_restrictions.length > 0 && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Restrições Dietéticas
+                    {t('profile.dietary_restrictions')}
                   </label>
                     <div className="flex flex-wrap gap-2">
                         {customer.preferences.dietary_restrictions.map((restriction) => (
@@ -450,7 +453,7 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
                   {customer.preferences.allergies && customer.preferences.allergies.length > 0 && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Alergias
+                    {t('profile.allergies')}
                   </label>
                     <div className="flex flex-wrap gap-2">
                         {customer.preferences.allergies.map((allergy) => (
@@ -465,13 +468,10 @@ export function UserProfile({ customerId: propCustomerId }: UserProfileProps) {
                   {customer.preferences.preferred_payment_method && (
                 <div>
                   <label className="block text-sm font-medium text-gray-700 mb-2">
-                        Método de Pagamento Preferido
+                        {t('profile.preferred_payment')}
                   </label>
                       <span className="px-3 py-1 bg-blue-100 text-blue-800 rounded-full text-sm">
-                        {customer.preferences.preferred_payment_method === 'pix' ? 'PIX' :
-                          customer.preferences.preferred_payment_method === 'credit_card' ? 'Cartão de Crédito' :
-                          customer.preferences.preferred_payment_method === 'debit_card' ? 'Cartão de Débito' :
-                          customer.preferences.preferred_payment_method === 'cash' ? 'Dinheiro' :
+                        {orderPaymentLabel(t, customer.preferences.preferred_payment_method) ||
                           customer.preferences.preferred_payment_method}
                         </span>
                     </div>
