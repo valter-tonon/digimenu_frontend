@@ -18,27 +18,27 @@ export function BottomNavigation({ storeId, tableId }: BottomNavigationProps) {
   const navigationItems = [
     {
       icon: <Home size={24} />,
-      label: t('Início'),
+      label: t('nav.home'),
       href: baseUrl,
     },
     {
       icon: <ShoppingBag size={24} />,
-      label: t('Pedidos'),
+      label: t('nav.orders'),
       href: `${baseUrl}/orders`,
     },
     {
       icon: <Tag size={24} />,
-      label: t('Promoções'),
+      label: t('nav.promotions'),
       href: `${baseUrl}/promotions`,
     },
     {
       icon: <ShoppingCart size={24} />,
-      label: t('Carrinho'),
+      label: t('nav.cart'),
       href: `${baseUrl}/cart`,
     },
     {
       icon: <User size={24} />,
-      label: t('Perfil'),
+      label: t('nav.profile'),
       href: `${baseUrl}/profile`,
     },
   ];

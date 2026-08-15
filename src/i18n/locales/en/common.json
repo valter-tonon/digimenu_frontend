@@ -520,5 +520,12 @@
       "password": "Password",
       "confirmPassword": "Confirm password"
     }
+  },
+  "nav": {
+    "home": "Home",
+    "orders": "Orders",
+    "promotions": "Promotions",
+    "cart": "Cart",
+    "profile": "Profile"
   }
 }

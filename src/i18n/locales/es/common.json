@@ -520,5 +520,12 @@
       "password": "Contraseña",
       "confirmPassword": "Confirmar contraseña"
     }
+  },
+  "nav": {
+    "home": "Inicio",
+    "orders": "Pedidos",
+    "promotions": "Promociones",
+    "cart": "Carrito",
+    "profile": "Perfil"
   }
 }
