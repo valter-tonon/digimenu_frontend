@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { CheckCircle, Clock, ArrowRight } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 interface OrderAddon {
   id: number;
@@ -39,6 +40,7 @@ interface OrderDetails {
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost/api/v1';
 
 export default function OrderSuccessPage() {
+  const { t, i18n } = useTranslation();
   const params = useParams();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -82,35 +84,32 @@ export default function OrderSuccessPage() {
   };
 
   const getStatusLabel = (status: string) => {
-    const statusMap: Record<string, string> = {
-      'pendente': 'Pendente',
-      'aceito': 'Aceito',
-      'em_preparo': 'Em Preparo',
-      'pronto': 'Pronto para Retirada',
-      'finalizado': 'Finalizado',
-      'cancelado': 'Cancelado',
-    };
-    return statusMap[status] || status;
+    const key = `orders.status.${status}`;
+    const label = t(key);
+    return label === key ? status : label;
   };
 
   const getTypeLabel = (type: string) => {
-    const typeMap: Record<string, string> = {
-      'delivery': '🚗 Delivery',
-      'takeout': '🏪 Retirada',
-      'table': '🍽️ Mesa',
+    const icons: Record<string, string> = {
+      'delivery': '🚗',
+      'takeout': '🏪',
+      'table': '🍽️',
     };
-    return typeMap[type] || type;
+    const key = `orders.type.${type}`;
+    const label = t(key);
+    return label === key ? type : `${icons[type]} ${label}`;
   };
 
   const getPaymentLabel = (method: string) => {
-    const paymentMap: Record<string, string> = {
-      'cash': 'Dinheiro',
-      'dinheiro': 'Dinheiro',
-      'credit_card': 'Cartão de Crédito',
-      'debit_card': 'Cartão de Débito',
-      'pix': 'PIX',
+    const keyByMethod: Record<string, string> = {
+      'cash': 'cash',
+      'dinheiro': 'cash',
+      'credit_card': 'credit_card',
+      'debit_card': 'debit_card',
+      'pix': 'pix',
     };
-    return paymentMap[method] || method;
+    const suffix = keyByMethod[method];
+    return suffix ? t(`checkout.payment.${suffix}`) : method;
   };
 
   const parseAddons = (addons: OrderAddon[] | string | undefined): OrderAddon[] => {
@@ -143,13 +142,13 @@ export default function OrderSuccessPage() {
     return (
       <div className="min-h-screen bg-amber-50 flex items-center justify-center p-4">
         <div className="bg-white rounded-lg shadow-lg p-8 text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">Pedido não encontrado</h1>
-          <p className="text-gray-600 mb-6">Desculpe, não conseguimos encontrar informações sobre este pedido.</p>
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">{t('orders.not_found.title')}</h1>
+          <p className="text-gray-600 mb-6">{t('orders.not_found.desc')}</p>
           <button
             onClick={() => router.push(storeId ? `/${storeId}` : '/')}
             className="bg-amber-500 text-white px-6 py-2 rounded-lg font-medium hover:bg-amber-600"
           >
-            Voltar ao Menu
+            {t('orders.not_found.back_to_menu')}
           </button>
         </div>
       </div>
@@ -169,21 +168,21 @@ export default function OrderSuccessPage() {
               <CheckCircle className="w-12 h-12 text-green-600" />
             </div>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Pedido Confirmado!</h1>
-          <p className="text-gray-600 mb-4">Seu pedido foi recebido com sucesso</p>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">{t('orders.success.title')}</h1>
+          <p className="text-gray-600 mb-4">{t('orders.success.subtitle')}</p>
           <p className="text-2xl font-bold text-amber-600">#{order.identify}</p>
         </div>
 
         {/* Order Details */}
         <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">Detalhes do Pedido</h2>
+          <h2 className="text-lg font-bold text-gray-900 mb-4">{t('orders.success.details_title')}</h2>
 
           {/* Status */}
           <div className={`border-2 rounded-lg p-4 mb-4 ${getStatusColor(statusKey)}`}>
             <div className="flex items-center gap-3">
               <Clock className="w-5 h-5" />
               <div>
-                <p className="text-sm text-gray-600">Status</p>
+                <p className="text-sm text-gray-600">{t('orders.success.status')}</p>
                 <p className="font-bold text-gray-900">{getStatusLabel(statusKey)}</p>
               </div>
             </div>
@@ -191,10 +190,10 @@ export default function OrderSuccessPage() {
 
           {/* Order Items */}
           <div className="mb-4">
-            <p className="text-sm font-bold text-gray-600 mb-2">Itens</p>
+            <p className="text-sm font-bold text-gray-600 mb-2">{t('orders.success.items')}</p>
             <div className="space-y-3">
               {items.map((item, index) => {
-                const itemName = item.product_name || item.name || 'Produto';
+                const itemName = item.product_name || item.name || t('orders.success.product_fallback');
                 const itemQty = item.qty || item.quantity;
                 const itemPrice = item.price;
                 const addons = parseAddons(item.addons);
@@ -205,7 +204,7 @@ export default function OrderSuccessPage() {
                     <div className="flex justify-between items-start">
                       <div>
                         <p className="text-gray-900 font-medium">{itemName}</p>
-                        <p className="text-sm text-gray-600">Qtd: {itemQty}</p>
+                        <p className="text-sm text-gray-600">{t('orders.success.qty')} {itemQty}</p>
                       </div>
                       <p className="font-bold text-gray-900">
                         R$ {(itemPrice * itemQty).toFixed(2)}
@@ -228,7 +227,7 @@ export default function OrderSuccessPage() {
                     {/* Notes */}
                     {itemNotes && (
                       <p className="text-xs text-gray-500 mt-1 italic">
-                        Obs: {itemNotes}
+                        {t('orders.success.obs')} {itemNotes}
                       </p>
                     )}
                   </div>
@@ -239,32 +238,32 @@ export default function OrderSuccessPage() {
 
           {/* Total */}
           <div className="flex justify-between items-center pt-4 border-t-2 border-gray-200">
-            <p className="font-bold text-gray-900">Total</p>
+            <p className="font-bold text-gray-900">{t('orders.success.total')}</p>
             <p className="text-2xl font-bold text-amber-600">R$ {order.total.toFixed(2)}</p>
           </div>
         </div>
 
         {/* Order Info */}
         <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
-          <h2 className="text-lg font-bold text-gray-900 mb-4">Informações do Pedido</h2>
+          <h2 className="text-lg font-bold text-gray-900 mb-4">{t('orders.success.info_title')}</h2>
 
           <div className="space-y-3">
             <div className="flex items-center gap-2">
-              <span className="text-gray-600 font-medium">Tipo:</span>
+              <span className="text-gray-600 font-medium">{t('orders.success.type')}</span>
               <span className="text-gray-900">{getTypeLabel(order.type)}</span>
             </div>
 
             {order.payment_method && (
               <div className="flex items-center gap-2">
-                <span className="text-gray-600 font-medium">Pagamento:</span>
+                <span className="text-gray-600 font-medium">{t('orders.success.payment')}</span>
                 <span className="text-gray-900">{getPaymentLabel(order.payment_method)}</span>
               </div>
             )}
 
             <div className="flex items-center gap-2">
-              <span className="text-gray-600 font-medium">Data:</span>
+              <span className="text-gray-600 font-medium">{t('orders.success.date')}</span>
               <span className="text-gray-900">
-                {new Date(order.date).toLocaleDateString('pt-BR')}
+                {new Date(order.date).toLocaleDateString(i18n.language)}
               </span>
             </div>
           </div>
@@ -272,11 +271,11 @@ export default function OrderSuccessPage() {
 
         {/* Next Steps */}
         <div className="bg-amber-100 border-2 border-amber-300 rounded-lg p-4 mb-6">
-          <h3 className="font-bold text-amber-900 mb-2">Próximos Passos</h3>
+          <h3 className="font-bold text-amber-900 mb-2">{t('orders.success.next_steps')}</h3>
           <ul className="text-sm text-amber-900 space-y-1">
-            <li>✓ Seu pedido foi recebido e está sendo processado</li>
-            <li>✓ Você receberá atualizações por WhatsApp</li>
-            <li>✓ Acompanhe o status do seu pedido abaixo</li>
+            <li>✓ {t('orders.success.step_received')}</li>
+            <li>✓ {t('orders.success.step_whatsapp')}</li>
+            <li>✓ {t('orders.success.step_track')}</li>
           </ul>
         </div>
 
@@ -286,7 +285,7 @@ export default function OrderSuccessPage() {
             onClick={() => router.push(storeId ? `/${storeId}/orders` : '/my-orders')}
             className="w-full bg-amber-500 text-white px-6 py-3 rounded-lg font-bold hover:bg-amber-600 flex items-center justify-center gap-2"
           >
-            Ver Meus Pedidos
+            {t('orders.success.my_orders')}
             <ArrowRight className="w-4 h-4" />
           </button>
 
@@ -294,7 +293,7 @@ export default function OrderSuccessPage() {
             onClick={() => router.push(storeId ? `/${storeId}` : '/')}
             className="w-full bg-white border-2 border-amber-500 text-amber-600 px-6 py-3 rounded-lg font-bold hover:bg-amber-50"
           >
-            Fazer Novo Pedido
+            {t('orders.success.new_order')}
           </button>
         </div>
       </div>

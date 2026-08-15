@@ -288,5 +288,46 @@
         "save_error": "Erro ao salvar endereço. Tente novamente."
       }
     }
+  },
+  "orders": {
+    "status": {
+      "pendente": "Pendente",
+      "aceito": "Aceito",
+      "em_preparo": "Em Preparo",
+      "pronto": "Pronto para Retirada",
+      "finalizado": "Finalizado",
+      "cancelado": "Cancelado"
+    },
+    "type": {
+      "delivery": "Delivery",
+      "takeout": "Retirada",
+      "table": "Mesa"
+    },
+    "not_found": {
+      "title": "Pedido não encontrado",
+      "desc": "Desculpe, não conseguimos encontrar informações sobre este pedido.",
+      "back_to_menu": "Voltar ao Menu"
+    },
+    "success": {
+      "title": "Pedido Confirmado!",
+      "subtitle": "Seu pedido foi recebido com sucesso",
+      "details_title": "Detalhes do Pedido",
+      "status": "Status",
+      "items": "Itens",
+      "qty": "Qtd:",
+      "obs": "Obs:",
+      "product_fallback": "Produto",
+      "total": "Total",
+      "info_title": "Informações do Pedido",
+      "type": "Tipo:",
+      "payment": "Pagamento:",
+      "date": "Data:",
+      "next_steps": "Próximos Passos",
+      "step_received": "Seu pedido foi recebido e está sendo processado",
+      "step_whatsapp": "Você receberá atualizações por WhatsApp",
+      "step_track": "Acompanhe o status do seu pedido abaixo",
+      "my_orders": "Ver Meus Pedidos",
+      "new_order": "Fazer Novo Pedido"
+    }
   }
 }

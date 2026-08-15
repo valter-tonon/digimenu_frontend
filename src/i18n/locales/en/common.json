@@ -288,5 +288,46 @@
         "save_error": "Error saving the address. Please try again."
       }
     }
+  },
+  "orders": {
+    "status": {
+      "pendente": "Pending",
+      "aceito": "Accepted",
+      "em_preparo": "In preparation",
+      "pronto": "Ready for pickup",
+      "finalizado": "Completed",
+      "cancelado": "Canceled"
+    },
+    "type": {
+      "delivery": "Delivery",
+      "takeout": "Pickup",
+      "table": "Table"
+    },
+    "not_found": {
+      "title": "Order not found",
+      "desc": "Sorry, we couldn't find any information about this order.",
+      "back_to_menu": "Back to menu"
+    },
+    "success": {
+      "title": "Order confirmed!",
+      "subtitle": "Your order was received successfully",
+      "details_title": "Order details",
+      "status": "Status",
+      "items": "Items",
+      "qty": "Qty:",
+      "obs": "Note:",
+      "product_fallback": "Product",
+      "total": "Total",
+      "info_title": "Order information",
+      "type": "Type:",
+      "payment": "Payment:",
+      "date": "Date:",
+      "next_steps": "Next steps",
+      "step_received": "Your order was received and is being processed",
+      "step_whatsapp": "You will receive updates via WhatsApp",
+      "step_track": "Track your order status below",
+      "my_orders": "View my orders",
+      "new_order": "Place a new order"
+    }
   }
 }

@@ -288,5 +288,46 @@
         "save_error": "Error al guardar la dirección. Inténtalo de nuevo."
       }
     }
+  },
+  "orders": {
+    "status": {
+      "pendente": "Pendiente",
+      "aceito": "Aceptado",
+      "em_preparo": "En preparación",
+      "pronto": "Listo para retirar",
+      "finalizado": "Finalizado",
+      "cancelado": "Cancelado"
+    },
+    "type": {
+      "delivery": "Delivery",
+      "takeout": "Retiro en el local",
+      "table": "Mesa"
+    },
+    "not_found": {
+      "title": "Pedido no encontrado",
+      "desc": "Lo sentimos, no pudimos encontrar información sobre este pedido.",
+      "back_to_menu": "Volver al menú"
+    },
+    "success": {
+      "title": "¡Pedido confirmado!",
+      "subtitle": "Tu pedido fue recibido con éxito",
+      "details_title": "Detalles del pedido",
+      "status": "Estado",
+      "items": "Artículos",
+      "qty": "Cant.:",
+      "obs": "Obs.:",
+      "product_fallback": "Producto",
+      "total": "Total",
+      "info_title": "Información del pedido",
+      "type": "Tipo:",
+      "payment": "Pago:",
+      "date": "Fecha:",
+      "next_steps": "Próximos pasos",
+      "step_received": "Tu pedido fue recibido y está siendo procesado",
+      "step_whatsapp": "Recibirás actualizaciones por WhatsApp",
+      "step_track": "Sigue el estado de tu pedido abajo",
+      "my_orders": "Ver mis pedidos",
+      "new_order": "Hacer un nuevo pedido"
+    }
   }
 }
