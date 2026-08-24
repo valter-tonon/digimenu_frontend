@@ -78,7 +78,8 @@
       "normal_hours": " Horário normal: {{open}} - {{close}}",
       "day_off": "Loja não abre hoje.",
       "outside_hours": "Loja fechada no momento. Abre às {{open}}.",
-      "view_only": "Loja fechada no momento. Você pode ver o cardápio, mas só poderá fazer pedidos a partir das {{open}}."
+      "view_only": "Loja fechada no momento. Você pode ver o cardápio, mas só poderá fazer pedidos a partir das {{open}}.",
+      "suspended": "Cardápio temporariamente indisponível. Fale com o restaurante para mais informações."
     }
   },
   "cart": {

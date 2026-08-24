@@ -407,7 +407,9 @@ function MenuContent({
                   ? t('menu.closed.day_off')
                   : tenantData.opening_hours.close_reason === 'outside_hours'
                     ? t('menu.closed.outside_hours', { open: tenantData.opening_hours.opens_at.replace(':', 'h') })
-                    : t('menu.closed.view_only', { open: tenantData.opening_hours.opens_at })
+                    : tenantData.opening_hours.close_reason === 'suspended'
+                      ? t('menu.closed.suspended')
+                      : t('menu.closed.view_only', { open: tenantData.opening_hours.opens_at })
               }
             </p>
           </div>

@@ -78,7 +78,8 @@
       "normal_hours": " Regular hours: {{open}} - {{close}}",
       "day_off": "The store is closed today.",
       "outside_hours": "Store currently closed. Opens at {{open}}.",
-      "view_only": "Store currently closed. You can browse the menu, but orders are only available from {{open}}."
+      "view_only": "Store currently closed. You can browse the menu, but orders are only available from {{open}}.",
+      "suspended": "Menu temporarily unavailable. Contact the restaurant for more information."
     }
   },
   "cart": {

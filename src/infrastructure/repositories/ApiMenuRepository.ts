@@ -18,7 +18,7 @@ export class ApiMenuRepository implements MenuRepository {
         opens_at: string;
         closes_at: string;
         is_open: boolean;
-        close_reason?: 'temporarily_closed' | 'outside_hours' | 'day_off' | null;
+        close_reason?: 'temporarily_closed' | 'outside_hours' | 'day_off' | 'suspended' | null;
       };
       min_order_value?: number;
       delivery_fee?: number;
@@ -34,19 +34,19 @@ export class ApiMenuRepository implements MenuRepository {
   }> {
     try {
       const queryParams: any = {};
-      
+
       if (params.store) {
         queryParams.store = params.store;
       }
-      
+
       if (params.table) {
         queryParams.table = params.table;
       }
-      
+
       if (params.isDelivery) {
         queryParams.isDelivery = params.isDelivery;
       }
-      
+
       // Verificar se temos parâmetros válidos
       if (Object.keys(queryParams).length === 0) {
         console.warn('Nenhum parâmetro válido fornecido para busca do menu');
@@ -55,7 +55,7 @@ export class ApiMenuRepository implements MenuRepository {
 
       // Locale atual escolhido pelo cliente — a API traduz o conteúdo conforme este valor
       queryParams.lang = i18n.language;
-      
+
       const response = await apiClient.get<{
         data: {
           categories: any[];
@@ -70,7 +70,7 @@ export class ApiMenuRepository implements MenuRepository {
               opens_at: string;
               closes_at: string;
               is_open: boolean;
-              close_reason?: 'temporarily_closed' | 'outside_hours' | 'day_off' | null;
+              close_reason?: 'temporarily_closed' | 'outside_hours' | 'day_off' | 'suspended' | null;
             };
             min_order_value?: number;
             delivery_fee?: number;
