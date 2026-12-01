@@ -1,11 +1,13 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { CookieUserTrackingService } from '@/services/userTracking';
 
-// Mock do document.cookie
-Object.defineProperty(document, 'cookie', {
-  writable: true,
-  value: '',
-});
+// document.cookie usa o cookie jar real do jsdom: um mock com string simples
+// faz cada atribuição sobrescrever todos os cookies (o opt-out apagava o
+// cookie de rastreamento e vice-versa).
+const clearCookies = () => {
+  document.cookie = 'digimenu_user_tracking=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+  document.cookie = 'digimenu_opt_out=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+};
 
 // Mock do window.location
 Object.defineProperty(window, 'location', {
@@ -31,16 +33,15 @@ describe('User Tracking Service', () => {
 
   beforeEach(() => {
     trackingService = new CookieUserTrackingService();
-    document.cookie = ''; // Limpar cookies
+    clearCookies();
     window.location.search = '';
     document.referrer = '';
     vi.clearAllMocks();
   });
 
   afterEach(() => {
-    // Limpar cookies após cada teste
-    document.cookie = 'digimenu_user_tracking=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-    document.cookie = 'digimenu_opt_out=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+    clearCookies();
+    vi.useRealTimers();
   });
 
   describe('Identificação de Usuário', () => {
@@ -120,6 +121,9 @@ describe('User Tracking Service', () => {
     });
 
     it('deve permitir definir fonte manualmente', () => {
+      // trackSource só preenche a fonte de um registro existente sem fonte
+      // (trackUser já detecta a fonte automaticamente)
+      trackingService.identifyUser('user-1');
       trackingService.trackSource('custom-source');
       
       expect(trackingService.getSource()).toBe('custom-source');
@@ -168,16 +172,19 @@ describe('User Tracking Service', () => {
     });
 
     it('deve atualizar última visita', () => {
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2025-01-01T12:00:00Z'));
       trackingService.trackUser();
       const initialLastVisit = trackingService.getLastVisit();
-      
-      // Simular passagem de tempo
-      setTimeout(() => {
-        trackingService.updateLastVisit();
-        const updatedLastVisit = trackingService.getLastVisit();
-        
-        expect(updatedLastVisit?.getTime()).toBeGreaterThan(initialLastVisit?.getTime() || 0);
-      }, 10);
+
+      // Simular passagem de tempo (antes o expect ficava num setTimeout que
+      // nunca era aguardado, então nada era verificado)
+      vi.setSystemTime(new Date('2025-01-01T12:00:10Z'));
+      trackingService.updateLastVisit();
+      const updatedLastVisit = trackingService.getLastVisit();
+
+      expect(initialLastVisit).toBeInstanceOf(Date);
+      expect(updatedLastVisit?.getTime()).toBeGreaterThan(initialLastVisit!.getTime());
     });
   });
 
