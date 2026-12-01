@@ -123,56 +123,12 @@ export const mockAuth = {
 };
 
 // Setup global mocks
-export const setupMocks = () => {
-  // Mock Next.js navigation
-  vi.mock('next/navigation', () => ({
-    useRouter: () => mockRouter,
-    useSearchParams: () => mockSearchParams,
-    usePathname: () => '/02efe224-e368-4a7a-a153-5fc49cd9c5ac'
-  }));
-
-  // Mock cart store
-  vi.mock('@/store/cart-store', () => ({
-    useCartStore: () => mockCartStore
-  }));
-
-  // Mock app context
-  vi.mock('@/hooks/useAppContext', () => ({
-    useAppContext: () => mockAppContext
-  }));
-
-  // Mock container DI
-  vi.mock('@/infrastructure/di', () => ({
-    useContainer: () => mockContainer
-  }));
-
-  // Mock auth
-  vi.mock('@/hooks/useAuth', () => ({
-    useAuth: () => mockAuth
-  }));
-
-  // Mock API services
-  vi.mock('@/services/api', () => ({
-    createOrder: vi.fn().mockResolvedValue({
-      success: true,
-      data: {
-        identify: 'order-123',
-        status: 'pending',
-        total: 35.00
-      }
-    })
-  }));
-
-  // Mock toast
-  vi.mock('react-hot-toast', () => ({
-    toast: {
-      success: vi.fn(),
-      error: vi.fn(),
-      loading: vi.fn(),
-      dismiss: vi.fn()
-    }
-  }));
-};
+// Mocks de módulo (next/navigation, cart-store, api, react-hot-toast...) NÃO
+// ficam aqui: este arquivo é importado pelo setup global e o vitest iça os
+// vi.mock() para o topo, o que mockava esses módulos em TODA a suíte. Cada
+// teste declara os vi.mock de que precisa (os objetos mock* acima continuam
+// exportados para isso).
+export const setupMocks = () => {};
 
 // Custom render function with providers
 interface CustomRenderOptions extends Omit<RenderOptions, 'wrapper'> {
