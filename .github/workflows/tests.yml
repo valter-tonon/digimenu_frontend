@@ -1,0 +1,22 @@
+name: Testes
+
+# A Vercel publica sozinha a cada push; este workflow deixa a falha visível
+# no commit/PR (marque o check "Testes" como obrigatório na proteção da
+# branch master no GitHub para impedir merge vermelho).
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  vitest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci --no-audit --no-fund
+      - run: npx vitest run
