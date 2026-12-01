@@ -65,32 +65,27 @@ const mockWebGLContext = {
 };
 
 // Setup global mocks
+let createElementSpy: ReturnType<typeof vi.spyOn> | undefined;
+// jsdom expõe navigator/screen/crypto/document como getters: substituir por
+// atribuição direta lança "Cannot set property ... which has only a getter".
 beforeEach(() => {
-  // @ts-ignore
-  global.navigator = mockNavigator;
-  // @ts-ignore
-  global.screen = mockScreen;
-  // @ts-ignore
-  global.window = mockWindow;
-  // @ts-ignore
-  global.Intl = mockIntl;
-  // @ts-ignore
-  global.crypto = mockCrypto;
+  vi.stubGlobal('navigator', mockNavigator);
+  vi.stubGlobal('screen', mockScreen);
+  vi.stubGlobal('devicePixelRatio', mockWindow.devicePixelRatio);
+  vi.stubGlobal('Intl', mockIntl);
+  vi.stubGlobal('crypto', mockCrypto);
 
   // Mock document.createElement
-  global.document = {
-    createElement: vi.fn().mockImplementation((tagName: string) => {
-      if (tagName === 'canvas') {
-        mockCanvas.getContext.mockImplementation((type: string) => {
-          if (type === '2d') return mockCanvasContext;
-          if (type === 'webgl' || type === 'experimental-webgl') return mockWebGLContext;
-          return null;
-        });
-        return mockCanvas;
-      }
-      return {};
-    })
-  } as any;
+  mockCanvas.getContext.mockImplementation((type: string) => {
+    if (type === '2d') return mockCanvasContext;
+    if (type === 'webgl' || type === 'experimental-webgl') return mockWebGLContext;
+    return null;
+  });
+  const realCreateElement = document.createElement.bind(document);
+  createElementSpy = vi.spyOn(document, 'createElement').mockImplementation(((tagName: string) => {
+    if (tagName === 'canvas') return mockCanvas;
+    return realCreateElement(tagName);
+  }) as any);
 
   // Mock WebGL parameters
   mockWebGLContext.getParameter.mockImplementation((param: any) => {
@@ -109,6 +104,8 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.clearAllMocks();
+  createElementSpy?.mockRestore();
+  vi.unstubAllGlobals();
 });
 
 describe('BrowserFingerprintService', () => {
@@ -175,9 +172,12 @@ describe('BrowserFingerprintService', () => {
     });
 
     it('deve gerar fallback quando há erro', async () => {
-      // Simula erro no navigator
-      // @ts-ignore
-      global.navigator = undefined;
+      // Simula erro na coleta (Intl indisponível) para cair no fallback
+      vi.stubGlobal('Intl', {
+        DateTimeFormat: () => {
+          throw new Error('Intl not available');
+        }
+      });
 
       const result = await service.generateFingerprint();
 
@@ -385,8 +385,7 @@ describe('Performance', () => {
 describe('Casos extremos', () => {
   it('deve lidar com localStorage indisponível', async () => {
     // Mock localStorage que falha
-    const originalLocalStorage = global.localStorage;
-    global.localStorage = {
+    vi.stubGlobal('localStorage', {
       getItem: vi.fn().mockImplementation(() => {
         throw new Error('localStorage not available');
       }),
@@ -395,23 +394,19 @@ describe('Casos extremos', () => {
       }),
       removeItem: vi.fn(),
       clear: vi.fn()
-    } as any;
+    });
 
     const result = await fingerprintService.generateFingerprint();
     expect(result.hash).toBeDefined();
-
-    // Restaura localStorage
-    global.localStorage = originalLocalStorage;
   });
 
   it('deve lidar com crypto.subtle indisponível', async () => {
     // Mock crypto que falha
-    // @ts-ignore
-    global.crypto = {
+    vi.stubGlobal('crypto', {
       subtle: {
         digest: vi.fn().mockRejectedValue(new Error('crypto not available'))
       }
-    };
+    });
 
     const result = await fingerprintService.generateFingerprint();
     expect(result.hash).toBeDefined();
