@@ -2,7 +2,16 @@ import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
 import { useCartStore } from '@/store/cart-store';
 import { act, renderHook } from '@testing-library/react';
 
-// Mock do localStorage
+// Date.now fixo ANTES de importar o store: expiresAt/lastUpdated iniciais são
+// calculados na criação do store (import), não no primeiro uso.
+const mockNow = vi.hoisted(() => {
+  const now = 1640995200000; // 2022-01-01 00:00:00
+  vi.spyOn(Date, 'now').mockReturnValue(now);
+  return now;
+});
+
+// Mock do localStorage (reinstalado a cada teste: o setup global troca o
+// localStorage por outro mock no beforeAll)
 const localStorageMock = {
   getItem: vi.fn(),
   setItem: vi.fn(),
@@ -10,22 +19,27 @@ const localStorageMock = {
   clear: vi.fn(),
 };
 
-Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock,
-});
+const initialState = useCartStore.getState();
 
-// Mock do Date.now para testes consistentes
-const mockNow = 1640995200000; // 2022-01-01 00:00:00
-vi.spyOn(Date, 'now').mockReturnValue(mockNow);
+// Formato real gravado pelo storage do cart-store:
+// { state: <valor do zustand persist = { state, version }>, expiresAt }
+const persisted = (state: Record<string, unknown>, expiresAt: number) =>
+  JSON.stringify({ state: { state, version: 0 }, expiresAt });
 
 describe('Cart Store - Persistência', () => {
   beforeEach(() => {
     // Limpar todos os mocks antes de cada teste
     vi.clearAllMocks();
+    vi.spyOn(Date, 'now').mockReturnValue(mockNow);
+    Object.defineProperty(window, 'localStorage', {
+      value: localStorageMock,
+      configurable: true,
+      writable: true,
+    });
     localStorageMock.getItem.mockReturnValue(null);
     
-    // Reset do store
-    useCartStore.getState().clearCart();
+    // Reset do store para o estado inicial (inclui expiresAt)
+    useCartStore.setState(initialState, true);
   });
 
   afterEach(() => {
@@ -94,30 +108,32 @@ describe('Cart Store - Persistência', () => {
       expect(result.current.items[0]).toMatchObject(testItem);
     });
 
-    it('deve recuperar dados do localStorage com TTL válido', () => {
+    it('deve recuperar dados do localStorage com TTL válido', async () => {
       // Simular dados salvos no localStorage
-      const savedData = {
-        state: {
-          items: [{
-            id: 1,
-            productId: 1,
-            identify: 'test-product',
-            name: 'Produto Teste',
-            price: 10.99,
-            quantity: 1,
-          }],
-          storeId: 'test-store',
-          tableId: 'test-table',
-          deliveryMode: false,
-          lastUpdated: mockNow,
-          expiresAt: mockNow + (24 * 60 * 60 * 1000), // 24 horas no futuro
-        },
-        expiresAt: mockNow + (24 * 60 * 60 * 1000),
+      const savedState = {
+        items: [{
+          id: 1,
+          productId: 1,
+          identify: 'test-product',
+          name: 'Produto Teste',
+          price: 10.99,
+          quantity: 1,
+        }],
+        storeId: 'test-store',
+        tableId: 'test-table',
+        deliveryMode: false,
+        lastUpdated: mockNow,
+        expiresAt: mockNow + (24 * 60 * 60 * 1000), // 24 horas no futuro
       };
 
-      localStorageMock.getItem.mockReturnValue(JSON.stringify(savedData));
+      localStorageMock.getItem.mockReturnValue(
+        persisted(savedState, mockNow + (24 * 60 * 60 * 1000))
+      );
 
-      // Criar nova instância do hook para simular carregamento
+      // Recarregar do storage (simula novo carregamento da página)
+      await act(async () => {
+        await useCartStore.persist.rehydrate();
+      });
       const { result } = renderHook(() => useCartStore());
 
       // Verificar se os dados foram recuperados
@@ -126,19 +142,18 @@ describe('Cart Store - Persistência', () => {
       expect(result.current.storeId).toBe('test-store');
     });
 
-    it('deve remover dados expirados do localStorage', () => {
+    it('deve remover dados expirados do localStorage', async () => {
       // Simular dados expirados no localStorage
-      const expiredData = {
-        state: {
-          items: [{ id: 1, name: 'Produto Expirado' }],
-          expiresAt: mockNow - 1000, // No passado
-        },
-        expiresAt: mockNow - 1000, // No passado
-      };
+      localStorageMock.getItem.mockReturnValue(
+        persisted(
+          { items: [{ id: 1, name: 'Produto Expirado' }], expiresAt: mockNow - 1000 },
+          mockNow - 1000 // No passado
+        )
+      );
 
-      localStorageMock.getItem.mockReturnValue(JSON.stringify(expiredData));
-
-      // Criar nova instância do hook
+      await act(async () => {
+        await useCartStore.persist.rehydrate();
+      });
       const { result } = renderHook(() => useCartStore());
 
       // Verificar se localStorage.removeItem foi chamado para limpar dados expirados
@@ -150,8 +165,18 @@ describe('Cart Store - Persistência', () => {
   });
 
   describe('Sincronização do Carrinho', () => {
-    it('deve atualizar lastUpdated ao sincronizar', () => {
+    it('não deve alterar o carrinho nem lastUpdated ao sincronizar carrinho válido', () => {
+      // syncCart só mexe no estado se o carrinho expirou (evita re-renderizações)
       const { result } = renderHook(() => useCartStore());
+      act(() => {
+        result.current.addItem({
+          productId: 1,
+          identify: 'test',
+          name: 'Test',
+          price: 10,
+          quantity: 1,
+        });
+      });
       const initialLastUpdated = result.current.lastUpdated;
 
       // Avançar o tempo
@@ -161,7 +186,8 @@ describe('Cart Store - Persistência', () => {
         result.current.syncCart();
       });
 
-      expect(result.current.lastUpdated).toBeGreaterThan(initialLastUpdated);
+      expect(result.current.items).toHaveLength(1);
+      expect(result.current.lastUpdated).toBe(initialLastUpdated);
     });
 
     it('deve limpar carrinho expirado ao sincronizar', () => {
