@@ -2,7 +2,7 @@
  * Testes para o serviço de autenticação WhatsApp
  */
 
-import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import axios from 'axios';
 import { whatsappAuthService } from '@/services/whatsappAuth';
 
@@ -18,14 +18,21 @@ const localStorageMock = {
   clear: vi.fn(),
 };
 
-Object.defineProperty(window, 'localStorage', {
-  value: localStorageMock,
-});
-
 describe('WhatsAppAuthService', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    // O serviço usa o `localStorage` global; o setup da suíte o substitui,
+    // então o mock local precisa ser instalado via stubGlobal.
+    vi.stubGlobal('localStorage', localStorageMock);
     localStorageMock.getItem.mockReturnValue(null);
+    // Retry usa setTimeout (1s, 2s) e storeJWT agenda auto-refresh
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    whatsappAuthService.clearAuth(); // cancela timer de auto-refresh
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 
   describe('requestMagicLink', () => {
@@ -63,12 +70,16 @@ describe('WhatsAppAuthService', () => {
         }
       };
 
-      mockedAxios.post.mockRejectedValueOnce(mockError);
+      // O serviço tenta 3 vezes antes de desistir
+      mockedAxios.post.mockRejectedValue(mockError);
 
-      const result = await whatsappAuthService.requestMagicLink('invalid', 'tenant123');
+      const promise = whatsappAuthService.requestMagicLink('invalid', 'tenant123');
+      await vi.runAllTimersAsync();
+      const result = await promise;
 
       expect(result.success).toBe(false);
       expect(result.message).toBe('Número inválido');
+      expect(mockedAxios.post).toHaveBeenCalledTimes(3);
     });
 
     it('deve tentar novamente em caso de falha', async () => {
@@ -82,7 +93,9 @@ describe('WhatsAppAuthService', () => {
           }
         });
 
-      const result = await whatsappAuthService.requestMagicLink('5511999999999', 'tenant123');
+      const promise = whatsappAuthService.requestMagicLink('5511999999999', 'tenant123');
+      await vi.runAllTimersAsync();
+      const result = await promise;
 
       expect(result.success).toBe(true);
       expect(mockedAxios.post).toHaveBeenCalledTimes(3);
@@ -149,24 +162,12 @@ describe('WhatsAppAuthService', () => {
 
       localStorageMock.getItem.mockReturnValue(JSON.stringify(mockStoredAuth));
 
-      const mockResponse = {
-        data: {
-          valid: true
-        }
-      };
-
-      mockedAxios.post.mockResolvedValueOnce(mockResponse);
-
       const result = await whatsappAuthService.validateStoredJWT();
 
+      // Fora da janela de refresh (30 min) o token é aceito pela expiração
+      // armazenada, sem chamada ao backend
       expect(result).toBe(true);
-      expect(mockedAxios.post).toHaveBeenCalledWith(
-        'http://localhost/api/v1/auth/token/validate',
-        {},
-        {
-          headers: { Authorization: 'Bearer valid-jwt' }
-        }
-      );
+      expect(mockedAxios.post).not.toHaveBeenCalled();
     });
 
     it('deve retornar false para JWT expirado', async () => {
