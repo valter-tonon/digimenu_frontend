@@ -11,6 +11,8 @@ export default defineConfig({
     include: ['src/__tests__/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     exclude: [
       '**/node_modules/**',
+      // specs do Playwright (testDir em playwright.config.ts); rodam com `npm run test:e2e`
+      'src/__tests__/e2e/**',
       '**/dist/**',
       '**/.{idea,git,cache,output,temp}/**',
       '**/{karma,rollup,webpack,vite,vitest,jest,ava,babel,nyc,cypress,tsup,build}.config.*'
