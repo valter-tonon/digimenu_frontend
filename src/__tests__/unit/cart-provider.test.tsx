@@ -161,7 +161,10 @@ const SummaryTestComponent = () => {
 
 describe('CartProvider', () => {
   beforeEach(() => {
-    mockFetch.mockClear();
+    mockFetch.mockReset();
+    // setup.ts redefine global.fetch no beforeAll (depois do import deste
+    // módulo); reatribui para o mock local ser o fetch usado pelo provider.
+    global.fetch = mockFetch;
     consoleSpy.mockClear();
     vi.clearAllTimers();
     vi.useFakeTimers();
@@ -182,6 +185,19 @@ describe('CartProvider', () => {
       }
     });
 
+    // Os testes mutam o estado do mock (storeId, items, deliveryMode,
+    // mockReturnValue); sem este reset o resultado dependia da ordem.
+    Object.assign(mockCartStore, {
+      items: [],
+      storeId: null,
+      tableId: null,
+      deliveryMode: false,
+    });
+    mockCartStore.totalItems.mockReset().mockImplementation(() => 0);
+    mockCartStore.totalPrice.mockReset().mockImplementation(() => 0);
+    mockCartStore.itemsCount.mockReset().mockImplementation(() => 0);
+    mockCartStore.isExpired.mockReset().mockImplementation(() => false);
+
     // Restore and recreate console.warn spy
     if (consoleWarnSpy) {
       consoleWarnSpy.mockRestore();
@@ -190,7 +206,9 @@ describe('CartProvider', () => {
   });
 
   afterEach(() => {
-    vi.runOnlyPendingTimers();
+    if (vi.isFakeTimers()) {
+      vi.runOnlyPendingTimers();
+    }
     vi.useRealTimers();
   });
 
@@ -357,6 +375,9 @@ describe('CartProvider', () => {
 
   describe('Enhanced Features', () => {
     it('should apply discount successfully', async () => {
+      // waitFor não avança os fake timers do vitest (travava até o timeout)
+      vi.useRealTimers();
+
       mockFetch.mockResolvedValueOnce({
         ok: true,
         json: async () => ({ discount: 5 })
@@ -388,6 +409,9 @@ describe('CartProvider', () => {
     });
 
     it('should handle discount application failure', async () => {
+      // waitFor não avança os fake timers do vitest (travava até o timeout)
+      vi.useRealTimers();
+
       mockFetch.mockRejectedValueOnce(new Error('Invalid discount code'));
 
       render(
@@ -481,6 +505,9 @@ describe('CartProvider', () => {
 
   describe('Online/Offline Handling', () => {
     it('should handle offline event', async () => {
+      // waitFor não avança os fake timers do vitest (travava até o timeout)
+      vi.useRealTimers();
+
       render(
         <CartProvider>
           <TestComponent />
@@ -502,6 +529,9 @@ describe('CartProvider', () => {
     });
 
     it('should handle online event and sync', async () => {
+      // waitFor não avança os fake timers do vitest (travava até o timeout)
+      vi.useRealTimers();
+
       render(
         <CartProvider>
           <TestComponent />
@@ -612,10 +642,12 @@ describe('CartProvider', () => {
         </CartProvider>
       );
 
-      // Simulate going offline
+      // Simulate going offline (dentro de act para o re-render com
+      // isOnline=false acontecer antes de avançar o relógio)
       Object.defineProperty(navigator, 'onLine', { value: false });
-      const offlineEvent = new Event('offline');
-      window.dispatchEvent(offlineEvent);
+      act(() => {
+        window.dispatchEvent(new Event('offline'));
+      });
 
       // Fast-forward time
       act(() => {
