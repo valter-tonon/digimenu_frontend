@@ -25,21 +25,8 @@ vi.mock('@/components/ui/ProductBadge', () => ({
   )
 }));
 
-// Mock PriceDisplay component
-vi.mock('@/components/ui/PriceDisplay', () => ({
-  PriceDisplay: ({ product }: any) => (
-    <div className="price-display">
-      <span className="text-lg font-bold text-gray-900">
-        R$ {product.price.toFixed(2).replace('.', ',')}
-      </span>
-      {product.promotional_price && product.promotional_price < product.price && (
-        <span className="text-sm text-gray-500 line-through">
-          R$ {product.price.toFixed(2).replace('.', ',')}
-        </span>
-      )}
-    </div>
-  )
-}));
+// PriceDisplay real (sem mock): o mock antigo sempre exibia product.price e
+// não refletia a regra de preço promocional do componente.
 
 describe('ProductCard', () => {
   const mockProduct = {
@@ -143,7 +130,7 @@ describe('ProductCard', () => {
         />
       );
 
-      const productCard = screen.getByText('Pizza Margherita').closest('div');
+      const productCard = screen.getByTestId('product-1');
       fireEvent.click(productCard!);
 
       expect(mockOnClick).toHaveBeenCalled();
@@ -171,7 +158,7 @@ describe('ProductCard', () => {
         />
       );
 
-      const productCard = screen.getByText('Pizza Margherita').closest('div');
+      const productCard = screen.getByTestId('product-1');
       expect(productCard).toHaveClass('hover:scale-105', 'hover:shadow-lg');
     });
   });
@@ -198,7 +185,7 @@ describe('ProductCard', () => {
         />
       );
 
-      const productCard = screen.getByText('Pizza Margherita').closest('div');
+      const productCard = screen.getByTestId('product-1');
       expect(productCard).toHaveClass('transform', 'transition-all', 'duration-200');
     });
   });
@@ -224,7 +211,7 @@ describe('ProductCard', () => {
         />
       );
 
-      const productCard = screen.getByText('Pizza Margherita').closest('div');
+      const productCard = screen.getByTestId('product-1');
       expect(productCard).toHaveClass('cursor-pointer');
     });
 
@@ -266,6 +253,8 @@ describe('ProductCard', () => {
       );
 
       expect(screen.getByText('R$ 20,99')).toBeInTheDocument();
+      // preço original riscado
+      expect(screen.getByText('R$ 25,99')).toHaveClass('line-through');
     });
   });
 
@@ -310,7 +299,7 @@ describe('ProductCard', () => {
         />
       );
 
-      const productCard = screen.getByText('Pizza Margherita').closest('div');
+      const productCard = screen.getByTestId('product-1');
       expect(productCard).toBeInTheDocument();
     });
 
