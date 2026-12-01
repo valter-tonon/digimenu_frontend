@@ -18,16 +18,17 @@ vi.mock('../services/fingerprintDetection', () => ({
   }
 }));
 
-describe('SessionService', () => {
-  const mockContext: SessionContext = {
-    storeId: 'store-123',
-    tableId: 'table-456',
-    isDelivery: false,
-    fingerprint: 'test-fingerprint-hash',
-    ipAddress: '192.168.1.1',
-    userAgent: 'Mozilla/5.0 Test Browser'
-  };
+// Contexto compartilhado por SessionService e SessionStorage
+const mockContext: SessionContext = {
+  storeId: 'store-123',
+  tableId: 'table-456',
+  isDelivery: false,
+  fingerprint: 'test-fingerprint-hash',
+  ipAddress: '192.168.1.1',
+  userAgent: 'Mozilla/5.0 Test Browser'
+};
 
+describe('SessionService', () => {
   beforeEach(async () => {
     await sessionStorage.clear();
     vi.clearAllMocks();
@@ -319,6 +320,11 @@ describe('SessionService', () => {
 
   describe('getSessionStats', () => {
     it('deve retornar estatísticas corretas', async () => {
+      // Relógio controlado: sem isso a duração média pode ser 0 ms quando o
+      // teste roda rápido (falha intermitente)
+      vi.useFakeTimers({ toFake: ['Date'] });
+      vi.setSystemTime(new Date('2025-01-01T12:00:00Z'));
+
       // Cria sessões de teste
       const session1 = await sessionService.createSession(mockContext);
       await sessionService.associateCustomer(session1.id, 'customer-1');
@@ -328,14 +334,16 @@ describe('SessionService', () => {
         fingerprint: 'fingerprint-2'
       });
 
+      vi.setSystemTime(new Date('2025-01-01T12:05:00Z'));
       const stats = await sessionService.getSessionStats(mockContext.storeId);
+      vi.useRealTimers();
 
       expect(stats.total).toBe(2);
       expect(stats.active).toBe(2);
       expect(stats.expired).toBe(0);
       expect(stats.authenticated).toBe(1);
       expect(stats.guest).toBe(1);
-      expect(stats.averageDuration).toBeGreaterThan(0);
+      expect(stats.averageDuration).toBe(5); // minutos
     });
   });
 });

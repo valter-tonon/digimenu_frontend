@@ -247,14 +247,14 @@ export class LocalSessionStorage implements SessionStorage {
   /**
    * Recupera sessão por ID
    */
-  async get(sessionId: string): Promise<ContextualSession | null> {
+  async get(sessionId: string, includeExpired = false): Promise<ContextualSession | null> {
     await this.initialize();
     
     const session = this.cache.get(sessionId);
     if (!session) return null;
 
     // Verifica se não expirou
-    if (session.expiresAt < new Date()) {
+    if (!includeExpired && session.expiresAt < new Date()) {
       await this.delete(sessionId);
       return null;
     }

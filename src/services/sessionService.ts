@@ -117,7 +117,9 @@ export class BrowserSessionService implements SessionService {
    * Valida sessão existente
    */
   async validateSession(sessionId: string): Promise<SessionValidationResult> {
-    const session = await sessionStorage.get(sessionId);
+    // includeExpired: sem isso o storage já descarta a sessão expirada e o
+    // ramo "Sessão expirada" abaixo nunca era alcançado
+    const session = await sessionStorage.get(sessionId, true);
 
     if (!session) {
       return {
@@ -209,7 +211,7 @@ export class BrowserSessionService implements SessionService {
    * Expira sessão manualmente
    */
   async expireSession(sessionId: string): Promise<void> {
-    const session = await sessionStorage.get(sessionId);
+    const session = await sessionStorage.get(sessionId, true);
     if (!session) return;
 
     await sessionStorage.delete(sessionId);
