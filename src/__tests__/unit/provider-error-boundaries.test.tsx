@@ -6,9 +6,11 @@ import { StoreStatusProvider, useStoreStatus } from '@/infrastructure/context/St
 import { MenuProvider, useMenu } from '@/infrastructure/context/MenuContext';
 import { LayoutProvider, useLayout } from '@/infrastructure/context/LayoutContext';
 
-// Mock console methods to avoid noise in tests
-const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
-const consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
+// Spies criados no beforeEach: o setup.ts recria spies de console no
+// beforeAll (depois do import deste módulo), então spies de nível de módulo
+// não recebiam as chamadas.
+let consoleSpy: ReturnType<typeof vi.spyOn>;
+let consoleWarnSpy: ReturnType<typeof vi.spyOn>;
 
 // Component that throws an error
 const ErrorComponent = () => {
@@ -52,14 +54,16 @@ const LayoutTestComponent = () => {
 
 describe('Provider Error Boundaries', () => {
   beforeEach(() => {
-    consoleSpy.mockClear();
-    consoleWarnSpy.mockClear();
+    consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    consoleWarnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
   });
 
   describe('ProviderErrorBoundary', () => {
+    // Auto-retry é o padrão (enableAutoRetry=true): a UI de erro estática só
+    // aparece com auto-retry desligado.
     it('should catch errors and display fallback UI', () => {
       render(
-        <ProviderErrorBoundary>
+        <ProviderErrorBoundary enableAutoRetry={false}>
           <ErrorComponent />
         </ProviderErrorBoundary>
       );
@@ -67,7 +71,18 @@ describe('Provider Error Boundaries', () => {
       expect(screen.getByText('Algo deu errado')).toBeInTheDocument();
       expect(screen.getByText('Tentar Novamente')).toBeInTheDocument();
       expect(screen.getByText('Recarregar Página')).toBeInTheDocument();
-      expect(consoleSpy).toHaveBeenCalledWith('Provider Error:', expect.any(Error), expect.any(Object));
+      expect(consoleSpy).toHaveBeenCalledWith('Error:', expect.any(Error));
+    });
+
+    it('should show retrying state when auto-retry is enabled (default)', () => {
+      render(
+        <ProviderErrorBoundary providerName="TestProvider">
+          <ErrorComponent />
+        </ProviderErrorBoundary>
+      );
+
+      expect(screen.getByText('Tentando novamente...')).toBeInTheDocument();
+      expect(screen.getByText(/Tentando reconectar o TestProvider/)).toBeInTheDocument();
     });
 
     it('should use custom fallback when provided', () => {
@@ -97,22 +112,23 @@ describe('Provider Error Boundaries', () => {
 
     it('should retry when retry button is clicked', () => {
       const { rerender } = render(
-        <ProviderErrorBoundary>
+        <ProviderErrorBoundary enableAutoRetry={false}>
           <ErrorComponent />
         </ProviderErrorBoundary>
       );
 
       expect(screen.getByText('Algo deu errado')).toBeInTheDocument();
 
-      // Click retry button
-      fireEvent.click(screen.getByText('Tentar Novamente'));
-
-      // Rerender with working component
+      // A causa do erro some (filho deixa de lançar); o boundary continua no
+      // fallback até o usuário clicar em "Tentar Novamente".
       rerender(
-        <ProviderErrorBoundary>
+        <ProviderErrorBoundary enableAutoRetry={false}>
           <div>Working Component</div>
         </ProviderErrorBoundary>
       );
+      expect(screen.getByText('Algo deu errado')).toBeInTheDocument();
+
+      fireEvent.click(screen.getByText('Tentar Novamente'));
 
       expect(screen.getByText('Working Component')).toBeInTheDocument();
     });
@@ -157,14 +173,10 @@ describe('Provider Error Boundaries', () => {
   });
 
   describe('MenuProvider with Error Boundaries', () => {
-    it('should provide default values when used without provider', () => {
-      render(<MenuTestComponent />);
-
-      expect(screen.getByTestId('cart-items')).toHaveTextContent('0');
-      expect(screen.getByTestId('table-id')).toHaveTextContent('No Table');
-      expect(screen.getByTestId('store-slug')).toHaveTextContent('No Store');
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        'useMenu deve ser usado dentro de um MenuProvider. Using default values.'
+    // useMenu não tem mais valores padrão: lança fora do provider.
+    it('should throw when used without provider', () => {
+      expect(() => render(<MenuTestComponent />)).toThrow(
+        'useMenu deve ser usado dentro de um MenuProvider'
       );
     });
 
@@ -182,13 +194,10 @@ describe('Provider Error Boundaries', () => {
   });
 
   describe('LayoutProvider with Error Boundaries', () => {
-    it('should provide default values when used without provider', () => {
-      render(<LayoutTestComponent />);
-
-      expect(screen.getByTestId('layout-id')).toHaveTextContent('default');
-      expect(screen.getByTestId('layout-loading')).toHaveTextContent('Not Loading');
-      expect(consoleWarnSpy).toHaveBeenCalledWith(
-        'useLayout deve ser usado dentro de um LayoutProvider. Using default values.'
+    // useLayout não tem mais valores padrão: lança fora do provider.
+    it('should throw when used without provider', () => {
+      expect(() => render(<LayoutTestComponent />)).toThrow(
+        'useLayout deve ser usado dentro de um LayoutProvider'
       );
     });
 
@@ -199,8 +208,9 @@ describe('Provider Error Boundaries', () => {
         </LayoutProvider>
       );
 
-      expect(screen.getByTestId('layout-id')).toHaveTextContent('default'); // Will be default initially
-      expect(screen.getByTestId('layout-loading')).toHaveTextContent('Loading'); // Will be loading initially
+      // O effect de carga roda dentro do act() do render: initialLayoutId já aplicado
+      expect(screen.getByTestId('layout-id')).toHaveTextContent('modern');
+      expect(screen.getByTestId('layout-loading')).toHaveTextContent('Not Loading');
     });
   });
 
@@ -230,7 +240,7 @@ describe('Provider Error Boundaries', () => {
       expect(screen.getByTestId('table-id')).toHaveTextContent('table-1');
       
       // Layout should work
-      expect(screen.getByTestId('layout-id')).toHaveTextContent('default');
+      expect(screen.getByTestId('layout-id')).toHaveTextContent('modern');
     });
   });
 });

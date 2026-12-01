@@ -11,7 +11,6 @@ import { useAuth } from '@/hooks/use-auth';
 import { useStoreStatus } from '@/infrastructure/context/StoreStatusContext';
 import { useCart } from '@/infrastructure/context/CartContext';
 import { useUIState } from '@/infrastructure/context/UIStateContext';
-import { useLayout } from '@/infrastructure/context/LayoutContext';
 import { useMenu } from '@/infrastructure/context/MenuContext';
 import { useTheme } from '@/components/providers/ThemeProvider';
 
@@ -21,7 +20,6 @@ function TestComponent() {
   const storeStatus = useStoreStatus();
   const cart = useCart();
   const uiState = useUIState();
-  const layout = useLayout();
   const menu = useMenu();
   const theme = useTheme();
 
@@ -31,7 +29,6 @@ function TestComponent() {
       <div data-testid="store-status">{storeStatus.isOpen ? 'open' : 'closed'}</div>
       <div data-testid="cart-items">{cart.items.length}</div>
       <div data-testid="ui-step">{uiState.currentStep}</div>
-      <div data-testid="layout-id">{layout.currentLayout.id}</div>
       <div data-testid="menu-store">{menu.storeSlug || 'no-store'}</div>
       <div data-testid="theme-name">{theme.resolvedTheme}</div>
       
@@ -64,6 +61,8 @@ function TestComponent() {
   );
 }
 
+// LayoutProvider não faz parte do AppProviders: é montado por página
+// (app/[storeId]/page.tsx), por isso useLayout não é exercitado aqui.
 describe('Provider Integration', () => {
   beforeEach(() => {
     // Clear localStorage before each test
@@ -71,6 +70,21 @@ describe('Provider Integration', () => {
     
     // Mock fetch for API calls
     global.fetch = vi.fn();
+
+    // ThemeProvider e UIStateProvider leem window.matchMedia(...).matches.
+    // Redefinido aqui porque vi.restoreAllMocks() no afterEach descarta a
+    // implementação do mock global de setup e matchMedia passaria a
+    // retornar undefined (os providers caíam no fallback do error boundary).
+    window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: false,
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
   });
 
   afterEach(() => {
@@ -215,11 +229,13 @@ describe('Provider Integration', () => {
     function ErrorComponent() {
       const cart = useCart();
       
-      // Simulate an error
-      if (cart.items.length === 0) {
+      // Simula um erro em um consumidor de provider. (Antes dependia de
+      // cart.items.length === 0, mas o carrinho é um store global e já tem
+      // itens adicionados pelos testes anteriores.)
+      if (cart) {
         throw new Error('Test error');
       }
-      
+
       return <div>No error</div>;
     }
 
@@ -245,7 +261,6 @@ describe('Provider Integration', () => {
       const storeStatus = useStoreStatus();
       const cart = useCart();
       const uiState = useUIState();
-      const layout = useLayout();
       const menu = useMenu();
       const theme = useTheme();
 
@@ -254,7 +269,6 @@ describe('Provider Integration', () => {
         storeStatus: !!storeStatus,
         cart: !!cart,
         uiState: !!uiState,
-        layout: !!layout,
         menu: !!menu,
         theme: !!theme
       };
@@ -277,7 +291,6 @@ describe('Provider Integration', () => {
     expect(validationResults.storeStatus).toBe(true);
     expect(validationResults.cart).toBe(true);
     expect(validationResults.uiState).toBe(true);
-    expect(validationResults.layout).toBe(true);
     expect(validationResults.menu).toBe(true);
     expect(validationResults.theme).toBe(true);
   });
@@ -324,13 +337,25 @@ describe('Provider Integration', () => {
     expect(root.getAttribute('data-theme')).toBe('dark');
   });
 
+  // MenuProvider usa storeId só como valor inicial (initialStoreSlug); a troca
+  // de loja acontece via setStoreSlug do contexto, não por nova prop.
   it('should handle store context changes', async () => {
-    const { rerender } = render(
+    function StoreSwitcher() {
+      const menu = useMenu();
+      return (
+        <button data-testid="switch-store" onClick={() => menu.setStoreSlug('store-2')}>
+          Switch
+        </button>
+      );
+    }
+
+    render(
       <AppProviders
         storeId="store-1"
         tableId="table-1"
       >
         <TestComponent />
+        <StoreSwitcher />
       </AppProviders>
     );
 
@@ -338,15 +363,7 @@ describe('Provider Integration', () => {
       expect(screen.getByTestId('menu-store')).toHaveTextContent('store-1');
     });
 
-    // Change store context
-    rerender(
-      <AppProviders
-        storeId="store-2"
-        tableId="table-2"
-      >
-        <TestComponent />
-      </AppProviders>
-    );
+    fireEvent.click(screen.getByTestId('switch-store'));
 
     await waitFor(() => {
       expect(screen.getByTestId('menu-store')).toHaveTextContent('store-2');
