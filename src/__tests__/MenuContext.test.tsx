@@ -12,6 +12,8 @@ vi.mock('@/store/cart-store', () => {
     removeItem: vi.fn(),
     updateItem: vi.fn(),
     clearCart: vi.fn(),
+    syncCart: vi.fn(),
+    setCartTTL: vi.fn(),
   };
   
   return {
@@ -38,6 +40,7 @@ const TestComponent = () => {
         data-testid="add-item" 
         onClick={() => addToCart({
           id: '1',
+          productId: 1,
           name: 'Produto de Teste',
           price: 10.99,
           quantity: 1
@@ -104,6 +107,8 @@ describe('MenuContext', () => {
     await waitFor(() => {
       expect(store.setContext).toHaveBeenCalledWith('loja-teste', 'mesa-1');
     });
+    expect(store.syncCart).toHaveBeenCalledTimes(1);
+    expect(store.setCartTTL).toHaveBeenCalledWith(24);
   });
   
   it('deve adicionar um item ao carrinho corretamente', async () => {
