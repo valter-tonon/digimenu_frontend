@@ -5,8 +5,19 @@
  */
 
 import axios from 'axios';
+import { whatsappAuthService } from '@/services/whatsappAuth';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost/api/v1';
+
+/**
+ * Header com o token do login por WhatsApp. O backend exige esse token nas
+ * rotas de endereço e em find-by-phone, e só devolve o cadastro do próprio
+ * cliente (mesmo telefone e restaurante do token).
+ */
+function customerAuth(): { headers: Record<string, string> } {
+  const token = whatsappAuthService.getCurrentJWT();
+  return { headers: token ? { Authorization: `Bearer ${token}` } : {} };
+}
 
 // ============ INTERFACES ============
 
@@ -102,7 +113,7 @@ export async function findCustomerByPhone(
       params.tenant_id = tenantId;
     }
 
-    const response = await axios.get(`${API_BASE}/customers/find-by-phone`, { params });
+    const response = await axios.get(`${API_BASE}/customers/find-by-phone`, { params, ...customerAuth() });
     
     return {
       success: response.data.success,
@@ -179,7 +190,7 @@ export async function getCustomerAddresses(
   customerId: number
 ): Promise<ApiResponse<CustomerAddress[]>> {
   try {
-    const response = await axios.get(`${API_BASE}/customers/${customerId}/addresses`);
+    const response = await axios.get(`${API_BASE}/customers/${customerId}/addresses`, customerAuth());
 
     // A rota pública retorna a collection diretamente (ResourceCollection)
     const addresses = response.data.data || response.data;
@@ -208,7 +219,8 @@ export async function addCustomerAddress(
   try {
     const response = await axios.post(
       `${API_BASE}/customers/${customerId}/addresses`, 
-      data
+      data,
+      customerAuth()
     );
 
     return {
@@ -237,7 +249,8 @@ export async function updateCustomerAddress(
   try {
     const response = await axios.put(
       `${API_BASE}/customers/${customerId}/addresses/${addressId}`, 
-      data
+      data,
+      customerAuth()
     );
 
     return {
@@ -264,7 +277,8 @@ export async function deleteCustomerAddress(
 ): Promise<ApiResponse<void>> {
   try {
     const response = await axios.delete(
-      `${API_BASE}/customers/${customerId}/addresses/${addressId}`
+      `${API_BASE}/customers/${customerId}/addresses/${addressId}`,
+      customerAuth()
     );
 
     return {
@@ -289,7 +303,9 @@ export async function setDefaultAddress(
 ): Promise<ApiResponse<CustomerAddress>> {
   try {
     const response = await axios.post(
-      `${API_BASE}/customers/${customerId}/addresses/${addressId}/set-default`
+      `${API_BASE}/customers/${customerId}/addresses/${addressId}/set-default`,
+      {},
+      customerAuth()
     );
 
     return {
@@ -314,7 +330,8 @@ export async function getDefaultAddress(
 ): Promise<ApiResponse<CustomerAddress>> {
   try {
     const response = await axios.get(
-      `${API_BASE}/customers/${customerId}/addresses/default`
+      `${API_BASE}/customers/${customerId}/addresses/default`,
+      customerAuth()
     );
 
     return {
