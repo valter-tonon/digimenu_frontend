@@ -11,7 +11,7 @@ interface MenuAuthState {
 
 interface VerifyTokenRequest {
   token: string;
-  phone: string;
+  phone?: string;
 }
 
 interface VerifyTokenResponse {
@@ -81,8 +81,10 @@ export function useMenuAuth() {
 
       // Store in session/local storage
       sessionStorage.setItem('menu_auth_token', token);
-      localStorage.setItem('customer_phone', request.phone);
-      localStorage.setItem('customer_name', customer_name);
+      // O app lê o token do cliente em 'auth_token' (AuthProvider)
+      localStorage.setItem('auth_token', token);
+      if (request.phone) localStorage.setItem('customer_phone', request.phone);
+      localStorage.setItem('customer_name', customer_name ?? '');
       localStorage.setItem('customer_id', customer_id);
       localStorage.setItem('restaurant_name', restaurant_name);
 
@@ -90,7 +92,7 @@ export function useMenuAuth() {
         ...prev,
         isAuthenticated: true,
         token,
-        customerPhone: request.phone,
+        customerPhone: request.phone ?? prev.customerPhone,
         customerName: customer_name,
         loading: false,
       }));
@@ -109,6 +111,7 @@ export function useMenuAuth() {
 
   const logout = useCallback(() => {
     sessionStorage.removeItem('menu_auth_token');
+    localStorage.removeItem('auth_token');
     localStorage.removeItem('customer_phone');
     localStorage.removeItem('customer_name');
     localStorage.removeItem('customer_id');

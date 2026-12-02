@@ -28,14 +28,14 @@ export default function MenuLinkAuthContent() {
 
   useEffect(() => {
     verifyToken();
-  }, [token, phone]);
+  }, [token]);
 
   const verifyToken = async () => {
-    if (!token || !phone) {
+    if (!token) {
       setState((prev) => ({
         ...prev,
         loading: false,
-        error: 'Token ou telefone inválido. Por favor, tente novamente.',
+        error: 'Link inválido. Por favor, tente novamente.',
       }));
       return;
     }
@@ -48,10 +48,7 @@ export default function MenuLinkAuthContent() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({
-          token,
-          phone,
-        }),
+        body: JSON.stringify({ token }),
       });
 
       const data = await response.json();
@@ -63,7 +60,8 @@ export default function MenuLinkAuthContent() {
       // Armazenar token JWT na sessão
       if (data.data?.token) {
         sessionStorage.setItem('menu_auth_token', data.data.token);
-        localStorage.setItem('customer_phone', phone);
+        localStorage.setItem('auth_token', data.data.token);
+        if (phone) localStorage.setItem('customer_phone', phone);
         localStorage.setItem('customer_name', data.data.customer_name || '');
       }
 
