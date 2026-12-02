@@ -1,8 +1,8 @@
 /**
  * Serviço de autenticação via WhatsApp
  * 
- * Gerencia magic links enviados via WhatsApp para autenticação
- * com JWT storage, auto-refresh e retry logic.
+ * Login por código de 6 dígitos enviado via WhatsApp, com
+ * armazenamento do token, auto-refresh e retry logic.
  */
 
 import axios from 'axios';
@@ -16,13 +16,6 @@ export interface WhatsAppAuthResponse {
   success: boolean;
   message: string;
   expiresAt?: Date;
-}
-
-export interface TokenVerificationResponse {
-  success: boolean;
-  jwt?: string;
-  user?: User;
-  message?: string;
 }
 
 export interface User {
@@ -64,120 +57,6 @@ class WhatsAppAuthService {
   private readonly RETRY_DELAY_MS = 1000;
 
   private refreshTimer?: NodeJS.Timeout;
-
-  /**
-   * Solicita magic link via WhatsApp
-   */
-  async requestMagicLink(phone: string, tenantId: string): Promise<WhatsAppAuthResponse> {
-    let lastError: Error | null = null;
-
-    for (let attempt = 1; attempt <= this.MAX_RETRY_ATTEMPTS; attempt++) {
-      try {
-        const response = await axios.post(`${this.API_BASE}/auth/whatsapp/request`, {
-          phone,
-          tenant_id: tenantId
-        });
-
-        if (response.data.success) {
-          return {
-            success: true,
-            message: response.data.message,
-            expiresAt: response.data.expires_at ? new Date(response.data.expires_at) : undefined
-          };
-        } else {
-          return {
-            success: false,
-            message: response.data.message || 'Erro ao solicitar link mágico'
-          };
-        }
-      } catch (error: any) {
-        lastError = error;
-        console.error(`Tentativa ${attempt} falhou:`, error);
-
-        // Se não é o último attempt, aguarda antes de tentar novamente
-        if (attempt < this.MAX_RETRY_ATTEMPTS) {
-          await this.delay(this.RETRY_DELAY_MS * attempt);
-        }
-      }
-    }
-
-    // Se chegou aqui, todas as tentativas falharam
-    const errorMessage = (lastError as any)?.response?.data?.message || 'Erro ao solicitar autenticação via WhatsApp';
-    return {
-      success: false,
-      message: errorMessage
-    };
-  }
-
-  /**
-   * Verifica token de magic link e retorna JWT
-   * Note: This method is used for direct API calls, not for handling backend redirects
-   */
-  async verifyToken(token: string): Promise<TokenVerificationResponse> {
-    let lastError: Error | null = null;
-
-    for (let attempt = 1; attempt <= this.MAX_RETRY_ATTEMPTS; attempt++) {
-      try {
-        // Make direct API call to verify token
-        const response = await axios.get(`${this.API_BASE}/auth/whatsapp/verify/${token}`, {
-          headers: {
-            'Accept': 'application/json',
-            'X-Requested-With': 'XMLHttpRequest'
-          }
-        });
-
-        if (response.data.success) {
-          const jwt = response.data.jwt;
-          const user = response.data.user;
-
-          if (jwt && user) {
-            // Armazena JWT (cookie + localStorage)
-            await this.storeJWT(jwt, user);
-
-            return {
-              success: true,
-              jwt,
-              user
-            };
-          }
-        }
-
-        return {
-          success: false,
-          message: response.data.message || 'Token inválido'
-        };
-      } catch (error: any) {
-        lastError = error;
-        console.error(`Tentativa ${attempt} de verificação falhou:`, error);
-
-        // Parse error response
-        if (error.response?.status === 404) {
-          return {
-            success: false,
-            message: 'Token não encontrado ou expirado'
-          };
-        }
-
-        if (error.response?.status === 400) {
-          return {
-            success: false,
-            message: 'Token inválido'
-          };
-        }
-
-        // Se não é o último attempt, aguarda antes de tentar novamente
-        if (attempt < this.MAX_RETRY_ATTEMPTS) {
-          await this.delay(this.RETRY_DELAY_MS * attempt);
-        }
-      }
-    }
-
-    const errorMessage = (lastError as any)?.response?.data?.message || 'Erro ao verificar token';
-    return {
-      success: false,
-      message: errorMessage
-    };
-  }
 
   /**
    * Valida JWT armazenado no localStorage

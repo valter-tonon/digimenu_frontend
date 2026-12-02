@@ -195,9 +195,9 @@ export const LoginRegisterModal: React.FC<LoginRegisterModalProps> = ({
     try {
       const response = await verifyWhatsAppCode(verificationPhone, verificationCode, storeId);
 
-      if (response.data?.success && response.data?.data?.token) {
-        const token = response.data.data.token;
-        const customer = response.data.data.customer;
+      if (response.data?.success && response.data?.token) {
+        const token = response.data.token;
+        const customer = response.data.user;
 
         // Login with the received token
         login(token);
@@ -206,7 +206,7 @@ export const LoginRegisterModal: React.FC<LoginRegisterModalProps> = ({
         onSuccess(customer);
         onClose();
       } else {
-        throw new Error(response.data?.message || 'Código inválido');
+        throw new Error(response.data?.error || response.data?.message || 'Código inválido');
       }
     } catch (error: any) {
       console.error('Verification error:', error);

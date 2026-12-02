@@ -177,71 +177,6 @@ class CheckoutApiService {
   }
 
   /**
-   * Request WhatsApp authentication with rate limiting
-   */
-  async requestWhatsAppAuth(phone: string, storeId: string) {
-    return withRateLimit(
-      async (phoneNumber: string, store: string) => {
-        try {
-          const response = await api.post('/auth/whatsapp/request', {
-            phone: phoneNumber,
-            store_id: store
-          }, {
-            headers: {
-              'X-Store-ID': store
-            }
-          });
-          
-          return response.data;
-        } catch (error: any) {
-          if (error.response?.status === 429) {
-            toast.error('Muitas tentativas de autenticação. Aguarde alguns minutos.');
-            throw new Error('Rate limit exceeded');
-          }
-          
-          console.error('Error requesting WhatsApp auth:', error);
-          throw error;
-        }
-      },
-      'POST /auth/whatsapp/request',
-      3 // Max 3 WhatsApp auth requests per minute
-    )(phone, storeId);
-  }
-
-  /**
-   * Validate WhatsApp token with rate limiting
-   */
-  async validateWhatsAppToken(phone: string, token: string, storeId: string) {
-    return withRateLimit(
-      async (phoneNumber: string, authToken: string, store: string) => {
-        try {
-          const response = await api.post('/auth/whatsapp/validate', {
-            phone: phoneNumber,
-            token: authToken,
-            store_id: store
-          }, {
-            headers: {
-              'X-Store-ID': store
-            }
-          });
-          
-          return response.data;
-        } catch (error: any) {
-          if (error.response?.status === 429) {
-            toast.error('Muitas tentativas de validação. Aguarde alguns minutos.');
-            throw new Error('Rate limit exceeded');
-          }
-          
-          console.error('Error validating WhatsApp token:', error);
-          throw error;
-        }
-      },
-      'POST /auth/whatsapp/validate',
-      5 // Max 5 token validation attempts per minute
-    )(phone, token, storeId);
-  }
-
-  /**
    * Generate PIX payment with rate limiting
    */
   async generatePixPayment(orderData: any) {
@@ -357,8 +292,6 @@ export const {
   createCustomer,
   validateAddress,
   getOrderStatus,
-  requestWhatsAppAuth,
-  validateWhatsAppToken,
   generatePixPayment,
   processCreditCardPayment,
   getStoreInfo,

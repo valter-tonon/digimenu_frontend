@@ -14,7 +14,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useStoreSettings } from '@/hooks/useStoreSettings';
 import { useCartStore } from '@/store/cart-store';
 import { quickRegistrationService, QuickRegistrationData } from '@/services/quickRegistration';
-import { WhatsAppAuth } from '../auth/WhatsAppAuth';
+import { WhatsAppCodeAuth } from '../auth/WhatsAppCodeAuth';
 
 interface CheckoutWithQuickRegistrationProps {
   onSuccess?: (customerId: string) => void;
@@ -422,14 +422,11 @@ export const CheckoutWithQuickRegistration: React.FC<CheckoutWithQuickRegistrati
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20 }}
             >
-              <WhatsAppAuth
+              <WhatsAppCodeAuth
                 storeId={cartStore.storeId!}
-                onSuccess={(sessionId) => {
+                onAuthSuccess={(_token, user) => {
                   hideWhatsAppAuth();
-                  onSuccess?.(sessionId);
-                }}
-                onError={(error) => {
-                  onError?.(error);
+                  onSuccess?.(String(user?.id ?? ''));
                 }}
               />
               

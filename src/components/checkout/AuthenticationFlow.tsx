@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/use-auth';
 import { useWhatsAppAuth } from '@/hooks/use-whatsapp-auth';
+import { CodeInput } from '@/components/auth/CodeInput';
 import { User, Phone, Mail, Lock, UserPlus, LogIn, Loader2, MessageCircle, CheckCircle, AlertCircle, RefreshCw } from 'lucide-react';
 import { toast } from 'react-hot-toast';
 import { findCustomerByPhone, quickRegisterCustomer } from '@/services/api';
@@ -42,7 +43,7 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
   initialStep = 'decision'
 }) => {
   const { isAuthenticated, customer, login } = useAuth();
-  const { state: whatsappState, requestMagicLink, validateStoredAuth, logout: whatsappLogout, reset: resetWhatsApp } = useWhatsAppAuth();
+  const { state: whatsappState, requestCode, validateCode, validateStoredAuth, logout: whatsappLogout, reset: resetWhatsApp } = useWhatsAppAuth();
   const [currentStep, setCurrentStep] = useState<AuthStep>(initialStep);
   const [loading, setLoading] = useState(false);
   const [customerData, setCustomerData] = useState<CustomerData>({
@@ -51,8 +52,8 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
     email: ''
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [magicLinkSent, setMagicLinkSent] = useState(false);
-  const [linkExpiresAt, setLinkExpiresAt] = useState<Date | null>(null);
+  const [codeSent, setCodeSent] = useState(false);
+  const [codeExpiresAt, setCodeExpiresAt] = useState<Date | null>(null);
 
   // Check for existing WhatsApp authentication on mount
   useEffect(() => {
@@ -90,11 +91,11 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
 
   // Watch for WhatsApp state changes
   useEffect(() => {
-    if (whatsappState.isSuccess && magicLinkSent === false && currentStep === 'phone_input') {
-      setMagicLinkSent(true);
-      setLinkExpiresAt(whatsappState.expiresAt);
+    if (whatsappState.isSuccess && codeSent === false && currentStep === 'phone_input') {
+      setCodeSent(true);
+      setCodeExpiresAt(whatsappState.expiresAt);
       setCurrentStep('waiting_verification');
-      toast.success('Link mágico enviado via WhatsApp!');
+      toast.success('Código enviado via WhatsApp!');
     } else if (whatsappState.error && currentStep === 'phone_input') {
       setErrors({ phone: whatsappState.error });
       setCurrentStep('error');
@@ -108,7 +109,7 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
         isExisting: true
       });
     }
-  }, [whatsappState.isSuccess, whatsappState.error, whatsappState.isAuthenticated, whatsappState.user, whatsappState.expiresAt, magicLinkSent, currentStep]);
+  }, [whatsappState.isSuccess, whatsappState.error, whatsappState.isAuthenticated, whatsappState.user, whatsappState.expiresAt, codeSent, currentStep]);
 
   const formatPhone = (value: string) => {
     const numbers = value.replace(/\D/g, '');
@@ -141,11 +142,11 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
     try {
       const numbersOnly = customerData.phone.replace(/\D/g, '');
       
-      // Send WhatsApp magic link
-      await requestMagicLink(numbersOnly, storeId);
+      // Envia o código de 6 dígitos via WhatsApp
+      await requestCode(numbersOnly, storeId);
     } catch (error: any) {
-      console.error('Error sending magic link:', error);
-      setErrors({ phone: 'Erro ao enviar link mágico. Tente novamente.' });
+      console.error('Error sending code:', error);
+      setErrors({ phone: 'Erro ao enviar o código. Tente novamente.' });
       setCurrentStep('error');
     } finally {
       setLoading(false);
@@ -233,8 +234,8 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
   const handleUseAnotherNumber = () => {
     // Clear WhatsApp auth and reset state
     whatsappLogout();
-    setMagicLinkSent(false);
-    setLinkExpiresAt(null);
+    setCodeSent(false);
+    setCodeExpiresAt(null);
     setCustomerData({
       name: '',
       phone: '',
@@ -253,14 +254,19 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
     }
   };
 
-  const handleRetryMagicLink = async () => {
+  const handleRetryCode = async () => {
     if (!customerData.phone) return;
     
     setErrors({});
     resetWhatsApp();
-    setMagicLinkSent(false);
+    setCodeSent(false);
     
     await handlePhoneSubmit();
+  };
+
+  const handleCodeComplete = async (code: string) => {
+    const numbersOnly = customerData.phone.replace(/\D/g, '');
+    await validateCode(numbersOnly, code, storeId);
   };
 
   const renderDecisionStep = () => (
@@ -305,7 +311,7 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
           <MessageCircle className="w-6 h-6 text-green-500 absolute -bottom-1 -right-1" />
         </div>
         <h2 className="text-xl font-semibold text-gray-900">Autenticação via WhatsApp</h2>
-        <p className="text-gray-600">Digite seu telefone para receber um link mágico</p>
+        <p className="text-gray-600">Digite seu telefone para receber um código de 6 dígitos</p>
       </div>
 
       <div className="space-y-4">
@@ -341,9 +347,9 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
             <span className="text-sm font-medium text-blue-800">Como funciona:</span>
           </div>
           <ul className="text-sm text-blue-700 space-y-1">
-            <li>• Enviaremos um link seguro para seu WhatsApp</li>
-            <li>• Clique no link para se autenticar</li>
-            <li>• Volte aqui para continuar seu pedido</li>
+            <li>• Enviaremos um código de 6 dígitos para seu WhatsApp</li>
+            <li>• Digite o código aqui para se autenticar</li>
+            <li>• Depois é só continuar seu pedido</li>
           </ul>
         </div>
 
@@ -365,7 +371,7 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
             ) : (
               <MessageCircle className="w-4 h-4 mr-2" />
             )}
-            Enviar Link
+            Enviar Código
           </button>
         </div>
       </div>
@@ -540,9 +546,9 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
             <CheckCircle className="w-4 h-4 text-white" />
           </div>
         </div>
-        <h2 className="text-xl font-semibold text-gray-900">Link Enviado!</h2>
+        <h2 className="text-xl font-semibold text-gray-900">Código Enviado!</h2>
         <p className="text-gray-600">
-          Enviamos um link mágico para seu WhatsApp
+          Digite o código de 6 dígitos que enviamos para seu WhatsApp
         </p>
       </div>
 
@@ -554,28 +560,26 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
               {customerData.phone}
             </span>
           </div>
-          
-          <div className="text-sm text-green-700">
-            <p className="font-medium mb-2">Como continuar:</p>
-            <ol className="list-decimal list-inside space-y-1">
-              <li>Abra o WhatsApp no seu celular</li>
-              <li>Procure pela mensagem que acabamos de enviar</li>
-              <li>Clique no link para se autenticar</li>
-              <li>Volte aqui para continuar seu pedido</li>
-            </ol>
-          </div>
 
-          {linkExpiresAt && (
-            <div className="text-xs text-green-600 mt-3">
-              Link expira em: {new Date(linkExpiresAt).toLocaleTimeString('pt-BR')}
+          {codeExpiresAt && (
+            <div className="text-xs text-green-600">
+              Código expira em: {new Date(codeExpiresAt).toLocaleTimeString('pt-BR')}
             </div>
           )}
         </div>
       </div>
 
+      <CodeInput
+        length={6}
+        isLoading={whatsappState.isLoading}
+        disabled={whatsappState.isLoading}
+        error={whatsappState.error}
+        onComplete={handleCodeComplete}
+      />
+
       <div className="text-center">
         <p className="text-sm text-gray-500 mb-4">
-          Não recebeu o link? Verifique se o número está correto.
+          Não recebeu o código? Verifique se o número está correto.
         </p>
         
         <div className="flex space-x-3">
@@ -586,7 +590,7 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
             Usar Outro Número
           </button>
           <button
-            onClick={handleRetryMagicLink}
+            onClick={handleRetryCode}
             disabled={whatsappState.isLoading}
             className="flex-1 px-4 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-colors"
           >
@@ -595,7 +599,7 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
             ) : (
               <RefreshCw className="w-4 h-4 mr-2" />
             )}
-            Reenviar Link
+            Reenviar Código
           </button>
         </div>
       </div>
@@ -654,7 +658,7 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
         <AlertCircle className="w-16 h-16 text-red-500 mx-auto" />
         <h2 className="text-xl font-semibold text-gray-900">Ops! Algo deu errado</h2>
         <p className="text-gray-600">
-          Não conseguimos enviar o link mágico
+          Não conseguimos enviar o código
         </p>
       </div>
 
@@ -685,7 +689,7 @@ export const AuthenticationFlow: React.FC<AuthenticationFlowProps> = ({
           Corrigir Número
         </button>
         <button
-          onClick={handleRetryMagicLink}
+          onClick={handleRetryCode}
           disabled={whatsappState.isLoading}
           className="flex-1 px-4 py-3 bg-amber-600 text-white rounded-lg hover:bg-amber-700 disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center transition-colors"
         >

@@ -22,54 +22,6 @@ api.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
-// Funções de autenticação via WhatsApp
-export const requestWhatsAppAuth = async (
-  phone: string, 
-  storeId: string, 
-  fingerprint: string, 
-  sessionId?: string,
-  sessionContext?: {
-    tableId?: string;
-    isDelivery: boolean;
-  }
-) => {
-  return api.post('/auth/whatsapp/request', {
-    phone,
-    store_id: storeId,
-    fingerprint,
-    session_id: sessionId,
-    session_context: sessionContext
-  });
-};
-
-export const validateWhatsAppToken = async (token: string) => {
-  return api.post('/auth/whatsapp/validate', { token });
-};
-
-// Novas funções de autenticação WhatsApp com magic links
-export const requestWhatsAppMagicLink = async (phone: string, tenantId: string) => {
-  return api.post('/auth/whatsapp/request', {
-    phone,
-    tenant_id: tenantId
-  });
-};
-
-export const verifyWhatsAppMagicLink = async (token: string) => {
-  return api.get(`/auth/whatsapp/verify/${token}`);
-};
-
-export const validateAuthToken = async (token: string) => {
-  return api.post('/auth/token/validate', {}, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-};
-
-export const refreshAuthToken = async (token: string) => {
-  return api.post('/auth/token/refresh', {}, {
-    headers: { Authorization: `Bearer ${token}` }
-  });
-};
-
 // Funções do usuário
 export const getMe = async (token: string) => {
   return api.get('/auth/me', {
@@ -208,14 +160,14 @@ export const invalidateSession = async (sessionId: string) => {
 
 // Funções para WhatsApp code verification
 export const requestWhatsAppCode = async (phone: string, storeId: string) => {
-  return api.post('/auth/whatsapp/request-code', {
+  return api.post('/auth/whatsapp-magic/request-code', {
     phone,
     store_id: storeId
   });
 };
 
 export const verifyWhatsAppCode = async (phone: string, code: string, storeId: string) => {
-  return api.post('/auth/whatsapp/verify-code', {
+  return api.post('/auth/whatsapp-magic/validate-code', {
     phone,
     code,
     store_id: storeId

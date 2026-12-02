@@ -15,8 +15,8 @@ interface WhatsAppAuthState {
 
 interface UseWhatsAppAuthReturn {
   state: WhatsAppAuthState;
-  requestMagicLink: (phone: string, tenantId: string) => Promise<void>;
-  verifyToken: (token: string) => Promise<void>;
+  requestCode: (phone: string, tenantId: string) => Promise<void>;
+  validateCode: (phone: string, code: string, tenantId: string) => Promise<void>;
   validateStoredAuth: () => Promise<boolean>;
   logout: () => void;
   reset: () => void;
@@ -57,12 +57,12 @@ export function useWhatsAppAuth(): UseWhatsAppAuthReturn {
     checkStoredAuth();
   }, [login]);
 
-  const requestMagicLink = useCallback(async (phone: string, tenantId: string) => {
+  const requestCode = useCallback(async (phone: string, tenantId: string) => {
     setState(prev => ({ ...prev, isLoading: true, error: null, isSuccess: false }));
 
     try {
-      const response = await whatsappAuthService.requestMagicLink(phone, tenantId);
-      
+      const response = await whatsappAuthService.requestAuthenticationCode(phone, tenantId);
+
       if (response.success) {
         setState(prev => ({
           ...prev,
@@ -81,18 +81,19 @@ export function useWhatsAppAuth(): UseWhatsAppAuthReturn {
       setState(prev => ({
         ...prev,
         isLoading: false,
-        error: 'Erro ao solicitar link mágico',
+        error: 'Erro ao solicitar código',
       }));
     }
   }, []);
 
-  const verifyToken = useCallback(async (token: string) => {
+  const validateCode = useCallback(async (phone: string, code: string, tenantId: string) => {
     setState(prev => ({ ...prev, isLoading: true, error: null }));
 
     try {
-      const response = await whatsappAuthService.verifyToken(token);
-      
-      if (response.success && response.jwt && response.user) {
+      // O serviço guarda o token (cookie + localStorage) quando o código é válido
+      const response = await whatsappAuthService.validateAuthenticationCode(phone, code, tenantId);
+
+      if (response.success && response.token && response.user) {
         setState(prev => ({
           ...prev,
           isLoading: false,
@@ -102,19 +103,19 @@ export function useWhatsAppAuth(): UseWhatsAppAuthReturn {
         }));
 
         // Integra com o sistema de auth existente
-        login(response.jwt);
+        login(response.token);
       } else {
         setState(prev => ({
           ...prev,
           isLoading: false,
-          error: response.message || 'Token inválido',
+          error: response.error || response.message || 'Código inválido',
         }));
       }
     } catch (error: any) {
       setState(prev => ({
         ...prev,
         isLoading: false,
-        error: 'Erro ao verificar token',
+        error: 'Erro ao validar código',
       }));
     }
   }, [login]);
@@ -171,8 +172,8 @@ export function useWhatsAppAuth(): UseWhatsAppAuthReturn {
 
   return {
     state,
-    requestMagicLink,
-    verifyToken,
+    requestCode,
+    validateCode,
     validateStoredAuth,
     logout,
     reset,
